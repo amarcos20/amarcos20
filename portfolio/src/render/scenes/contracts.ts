@@ -16,11 +16,11 @@ const def: SceneDef = {
   setup({ scene }: Ctx) {
     lights(scene); addDust(scene, 600, 50)
     tables.forEach((t, i) => {
-      const pl = textPlane(t.cols.map((c) => '· ' + c), 3.1, 0.75 + t.cols.length * 0.42, { title: t.name, accent: i === 0 ? '#00e5a0' : '#3b82f6', fs: 30 })
+      const pl = textPlane(t.cols.map((c) => '· ' + c), 3.1, 0.75 + t.cols.length * 0.42, { title: t.name, accent: i === 0 ? '#00e5a0' : '#8ff5cf', fs: 30 })
       pl.position.copy(P(i)); scene.add(pl); panels.push(pl)
     })
     for (let i = 1; i < 4; i++) {
-      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(0), P(i)]), new THREE.LineBasicMaterial({ color: '#3b82f6', transparent: true })); scene.add(l); links.push(l)
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(0), P(i)]), new THREE.LineBasicMaterial({ color: '#8ff5cf', transparent: true })); scene.add(l); links.push(l)
       for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshBasicMaterial({ color: '#c8d8ff' })); scene.add(m); flows.push(m) }
     }
     for (let i = 0; i < 26; i++) {
@@ -42,7 +42,7 @@ const def: SceneDef = {
     })
     const az = 0.25 * Math.sin(t * 0.35)
     camera.position.set(4.6 + Math.sin(az) * 4, 1.4, 14 + Math.cos(az) * 1.5); camera.lookAt(4.6, 0, 0)
-    ov.legend([['#00e5a0', 'cleaned rows'], ['#ff7d45', 'raw rows'], ['#3b82f6', 'foreign keys']])
+    ov.legend([['#00e5a0', 'cleaned rows'], ['#ff7d45', 'raw rows'], ['#8ff5cf', 'foreign keys']])
     if (t < 3.2) ov.caption('ETL · FCUP-CC-DB', '2024 Portuguese public contracts', 'Jupyter notebook: clean · deduplicate · generate IDs · index dimension tables')
     else ov.caption('Relational database + app', 'Contracts, entities, CPV codes, places', 'SQLite database served by a Python app')
   },

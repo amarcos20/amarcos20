@@ -96,7 +96,7 @@ export function lights(scene: THREE.Scene) {
 }
 
 /** double helix of base pairs; returns group + positions of rungs. hi = index of the highlighted (mutated) base pair */
-export function makeHelix(n = 30, height = 7, radius = 0.7, turns = 3, hi = -1, c1 = '#00e5a0', c2 = '#3b82f6') {
+export function makeHelix(n = 30, height = 7, radius = 0.7, turns = 3, hi = -1, c1 = '#00e5a0', c2 = '#8ff5cf') {
   const g = new THREE.Group()
   const sph = new THREE.SphereGeometry(0.12, 14, 10)
   const m1 = new THREE.MeshStandardMaterial({ color: c1, emissive: c1, emissiveIntensity: 0.55, roughness: 0.3 })

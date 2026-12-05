@@ -50,8 +50,8 @@ function makeGenome(acc: 'CP071102' | 'CP071103') {
   const d = data[acc]
   const L = d.length
   const segs: Seg[] = []
-  const col = { cds: new THREE.Color('#4cb8ff'), t: new THREE.Color('#ffa726'), r: new THREE.Color('#5be08a'), tm: new THREE.Color('#e6dc3c'),
-    gc: new THREE.Color('#8b949e'), pos: new THREE.Color('#5eead4'), neg: new THREE.Color('#a78bfa') }
+  const col = { cds: new THREE.Color('#00e5a0'), t: new THREE.Color('#ffa726'), r: new THREE.Color('#e8fff6'), tm: new THREE.Color('#e6dc3c'),
+    gc: new THREE.Color('#8fb8a8'), pos: new THREE.Color('#5dffc6'), neg: new THREE.Color('#1fae82') }
   for (const [type, s, e, strand] of d.features as [string, number, number, number][]) {
     const a0 = (s / L) * Math.PI * 2, a1 = Math.max(a0 + 0.004, (e / L) * Math.PI * 2)
     if (type === 'CDS') {
@@ -101,7 +101,7 @@ const def: SceneDef = {
     camera.position.set(Math.sin(az) * Math.cos(tilt) * R + 0.9, Math.sin(tilt) * R, Math.cos(az) * Math.cos(tilt) * R)
     camera.lookAt(0.9, -0.3, 1.0)
 
-    ov.legend([['#4cb8ff', 'CDS'], ['#ffa726', 'tRNA'], ['#5be08a', 'rRNA'], ['#e6dc3c', 'tmRNA'], ['#8b949e', 'GC content'], ['#5eead4', 'GC skew (+)'], ['#a78bfa', 'GC skew (−)']])
+    ov.legend([['#00e5a0', 'CDS'], ['#ffa726', 'tRNA'], ['#e8fff6', 'rRNA'], ['#e6dc3c', 'tmRNA'], ['#8fb8a8', 'GC content'], ['#5dffc6', 'GC skew (+)'], ['#1fae82', 'GC skew (−)']])
     if (t < 2.6) ov.caption('Hybrid assembly', 'Long + short reads, one closed genome', 'Oxford Nanopore + Illumina → Unicycler → polishing → QUAST / BUSCO')
     else if (t < 6) ov.caption('Chromosome · plasmid', 'Circular, complete, annotated', 'Staphylococcus aureus CI/BAC/25/13/W · reference GCA_018093205.1')
     else ov.caption('Prokka annotation', '2,693 annotated features', 'CDS · tRNA · rRNA outer ring, GC content, GC skew toward the centre')

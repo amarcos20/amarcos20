@@ -20,7 +20,7 @@ const energy = (time: number, j: number) => {
 }
 let wave: THREE.Line, surf: THREE.Mesh, winBox: THREE.Mesh
 let cells: THREE.Mesh[] = [], back: THREE.Mesh[] = [], pulses: THREE.Mesh[] = [], outBars: THREE.Mesh[] = []
-const col = (v: number) => { const c = new THREE.Color(); c.setHSL(0.45 + 0.17 * (1 - v), 0.9, 0.12 + 0.5 * v); return c }
+const col = (v: number) => { const c = new THREE.Color(); c.setHSL(0.42 + 0.07 * (1 - v), 0.9, 0.1 + 0.52 * v); return c }
 
 const def: SceneDef = {
   duration: 10,
@@ -29,7 +29,7 @@ const def: SceneDef = {
     const pts = Array.from({ length: 900 }, (_, i) => new THREE.Vector3((i / 899) * 11 - 5.5, 0, 0))
     wave = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#00e5a0' }))
     wave.position.y = 3.1; scene.add(wave)
-    winBox = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.5, 0.05), new THREE.MeshBasicMaterial({ color: '#3b82f6', transparent: true, opacity: 0.18 }))
+    winBox = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.5, 0.05), new THREE.MeshBasicMaterial({ color: '#8ff5cf', transparent: true, opacity: 0.18 }))
     winBox.position.set(0, 3.1, 0); scene.add(winBox)
     const g = new THREE.PlaneGeometry(8.5, 4.4, NT - 1, NF - 1)
     g.rotateX(-Math.PI / 2)
@@ -37,13 +37,13 @@ const def: SceneDef = {
     surf = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, flatShading: true, side: THREE.DoubleSide }))
     surf.position.set(-0.8, -0.5, 0); surf.rotation.x = 0.0; scene.add(surf)
     const cm = new THREE.MeshStandardMaterial({ color: '#17202b', emissive: '#00e5a0', emissiveIntensity: 0.15 })
-    const cb = new THREE.MeshStandardMaterial({ color: '#17202b', emissive: '#3b82f6', emissiveIntensity: 0.15 })
+    const cb = new THREE.MeshStandardMaterial({ color: '#17202b', emissive: '#8ff5cf', emissiveIntensity: 0.15 })
     for (let i = 0; i < 9; i++) {
       const a = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.38, 0.55), cm), b = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.38, 0.55), cb)
       a.position.set(-4.6 + i * 0.95, -3.0, 0.4); b.position.set(-4.6 + i * 0.95, -3.6, 0.4)
       scene.add(a, b); cells.push(a); back.push(b)
     }
-    for (let k = 0; k < 2; k++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), new THREE.MeshBasicMaterial({ color: k ? '#3b82f6' : '#00e5a0' })); scene.add(p); pulses.push(p) }
+    for (let k = 0; k < 2; k++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), new THREE.MeshBasicMaterial({ color: k ? '#8ff5cf' : '#00e5a0' })); scene.add(p); pulses.push(p) }
     ;['#ff4d6d', '#ffdb13', '#00e5a0'].forEach((c, i) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1, 0.5), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.6 }))
       m.position.set(5.2 + i * 0.8, -3.2, 0.4); scene.add(m); outBars.push(m)
@@ -81,7 +81,7 @@ const def: SceneDef = {
     ;[0.85, 0.3, 0.12].forEach((h, i) => { const hh = Math.max(0.01, h * ov2 * 2.4); outBars[i].scale.y = hh; outBars[i].position.y = -3.7 + hh / 2 })
     const az = -0.45 + 0.35 * Math.sin(t * 0.3)
     camera.position.set(Math.sin(az) * 3 + 0.5, 4.5 - T(2, 5) * 2.2, 15 - T(5, 7) * 0.5); camera.lookAt(0.4, T(2, 5) * -0.8 - 0.1, 0)
-    ov.legend([['#00e5a0', 'forward GRU'], ['#3b82f6', 'backward GRU'], ['#ff4d6d', 'Present'], ['#ffdb13', 'Unknown'], ['#00e5a0', 'Absent']].slice(0, 5) as [string, string][])
+    ov.legend([['#00e5a0', 'forward GRU'], ['#8ff5cf', 'backward GRU'], ['#ff4d6d', 'Present'], ['#ffdb13', 'Unknown'], ['#00e5a0', 'Absent']].slice(0, 5) as [string, string][])
     if (t < 2.4) ov.caption('CirCor DigiScope · PhysioNet 2022', 'A phonocardiogram', 'S1 · S2 · systolic murmur (illustrative signal)')
     else if (t < 5.2) ov.caption('Log-mel spectrogram', 'Sound becomes an image', '4 s windows · input to both the 2D CNN and the Bi-GRU')
     else if (t < 7.4) ov.caption('Bidirectional GRU', 'Reads the sequence both ways', '2 layers · 116 k parameters · PyTorch')

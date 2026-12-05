@@ -31,10 +31,15 @@ export default function News() {
             key={n.title}
             onMouseEnter={() => setHover(i)}
             onMouseLeave={() => setHover(null)}
-            className="grid gap-4 border-b border-hair py-9 transition-colors hover:bg-panel md:grid-cols-[170px_200px_1fr] md:gap-10 md:px-4"
+            className="grid gap-4 border-b border-hair py-9 transition-colors hover:bg-panel md:grid-cols-[130px_260px_1fr] md:gap-10 md:px-4"
           >
             <span className="mono text-sm text-accent">{n.date}</span>
-            <span className="label self-center">{n.tag}</span>
+            <span className="flex items-center gap-3 self-center">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center">
+                {n.nubi && <img src={`${import.meta.env.BASE_URL}nubi.png`} alt="NUBI" className="h-14 w-auto" loading="lazy" />}
+              </span>
+              <span className={n.nubi ? 'label nubi-text' : 'label'}>{n.tag}</span>
+            </span>
             <div>
               <h3 className="mb-2 text-xl font-semibold tracking-tight md:text-2xl">{n.title}</h3>
               <p className="max-w-3xl text-sm leading-relaxed text-slate">{n.body}</p>
@@ -50,7 +55,9 @@ export default function News() {
         className="pointer-events-none fixed left-0 top-0 z-30 hidden [@media(pointer:fine)]:block"
       >
         <div
-          className={`mono w-56 whitespace-pre-line border border-accent/50 bg-obsidian/95 p-4 text-xs leading-relaxed text-accent shadow-[0_0_40px_-10px_#00e5a0] transition-all duration-200 ${
+          className={`mono w-56 whitespace-pre-line border bg-obsidian/95 p-4 text-xs leading-relaxed transition-all duration-200 ${
+            hover !== null && news[hover].nubi ? 'border-[#b04fd8]/60 text-[#d9a8f0] shadow-[0_0_40px_-10px_#9b3fc9]' : 'border-accent/50 text-accent shadow-[0_0_40px_-10px_#00e5a0]'
+          } ${
             hover === null ? 'translate-y-2 opacity-0' : 'opacity-100'
           }`}
         >

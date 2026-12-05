@@ -53,3 +53,11 @@ body {
   .blink, .reveal { animation: none; }
 }
 :focus-visible { outline: 1px solid var(--color-accent); outline-offset: 3px; }
+
+/* NUBI brand colours (purple to blue), used only on NUBI items */
+.nubi-text {
+  background: linear-gradient(90deg, #c45ae6, #6b8cf0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}

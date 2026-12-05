@@ -30,7 +30,10 @@ export default function Contact() {
         ))}
       </ul>
       <footer className="mono mt-20 flex flex-wrap justify-between gap-2 text-[0.7rem] text-slate">
-        <span>© {new Date().getFullYear()} Afonso Marcos · Porto, PT</span>
+        <span className="flex items-center gap-3">
+          <img src={`${import.meta.env.BASE_URL}nubi.png`} alt="NUBI" className="h-9 w-auto" loading="lazy" />
+          <span>Founder of NUBI · © {new Date().getFullYear()} Afonso Marcos · Porto, PT</span>
+        </span>
         <span>ATGGCTCGTGCTACTCATTAGAATTAA</span>
       </footer>
     </section>

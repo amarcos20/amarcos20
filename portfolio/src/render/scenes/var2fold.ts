@@ -46,7 +46,7 @@ const def: SceneDef = {
     helix.position.set(-4.6, 0, 0); scene.add(helix)
     // AlphaGenome-style score bars
     for (let i = 0; i < 7; i++) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1, 0.16), new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(0.45 + i * 0.05, 0.8, 0.55), emissive: new THREE.Color().setHSL(0.45 + i * 0.05, 0.8, 0.3) }))
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1, 0.16), new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(0.38 + i * 0.015, 0.85, 0.55), emissive: new THREE.Color().setHSL(0.38 + i * 0.015, 0.85, 0.3) }))
       m.position.set(-2.5 + i * 0.28, -2.4, 0); scene.add(m); bars.push(m)
     }
     beam = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: '#ff4d6d', dashSize: 0.15, gapSize: 0.1, transparent: true }))

@@ -8,12 +8,12 @@ const def: SceneDef = {
   duration: 10,
   setup({ scene }: Ctx) {
     lights(scene); addDust(scene, 600, 50)
-    helix = makeHelix(34, 7.6, 0.75, 3.2, -1, '#00e5a0', '#3b82f6').g
+    helix = makeHelix(34, 7.6, 0.75, 3.2, -1, '#00e5a0', '#8ff5cf').g
     helix.position.set(-3.4, 0, 0); scene.add(helix)
     web = textPlane(['gene · MYC', 'interactive portal', 'automated analysis'], 3.6, 1.9, { title: 'MYC portal', accent: '#00e5a0', fs: 30 })
     web.position.set(2.6, 0.8, 0.8); scene.add(web)
     sections.forEach(([a, b], i) => {
-      const c = textPlane([b], 3.0, 0.9, { title: a, accent: '#3b82f6', fs: 26 })
+      const c = textPlane([b], 3.0, 0.9, { title: a, accent: '#8ff5cf', fs: 26 })
       c.position.set(2.6 + i * 0.5, -1.0 - i * 1.2, 0.4 - i * 0.2); scene.add(c); chips.push(c)
     })
   },
@@ -24,7 +24,7 @@ const def: SceneDef = {
     camera.position.set(Math.sin(az) * 3, 1.2, 14); camera.lookAt(0, 0, 0)
     web.lookAt(camera.position); web.scale.setScalar(Math.max(0.001, T(1, 2)))
     chips.forEach((c, i) => { c.lookAt(camera.position); c.scale.setScalar(Math.max(0.001, T(3 + i * 0.8, 3.8 + i * 0.8))) })
-    ov.legend([['#00e5a0', 'strand'], ['#3b82f6', 'strand']])
+    ov.legend([['#00e5a0', 'strand'], ['#8ff5cf', 'strand']])
     if (t < 3) ov.caption('Web · bioinformatics', 'Exploring the MYC oncogene', 'Interactive web portal + automated analysis pipeline · GitHub Pages')
     else ov.caption('MYC gene study', 'Structure, function, regulation, cancer', 'A project on the gene MYC and everything that surrounds it')
     ov.tag('m', helix.localToWorld(new THREE.Vector3(0, 4.3, 0)), 'MYC', T(0.3, 1))

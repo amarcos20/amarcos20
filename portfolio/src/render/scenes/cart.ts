@@ -47,7 +47,7 @@ const def: SceneDef = {
     const g = new THREE.SphereGeometry(1, 8, 6)
     const inst = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.4 }), pts.length)
     const m = new THREE.Matrix4(), c = new THREE.Color()
-    pts.forEach((p, i) => { const s = p.c ? 0.12 : 0.06; m.compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion(), new THREE.Vector3(s, s, s)); inst.setMatrixAt(i, m); inst.setColorAt(i, c.set(p.c ? '#ff4d6d' : '#5b7794')) })
+    pts.forEach((p, i) => { const s = p.c ? 0.12 : 0.06; m.compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion(), new THREE.Vector3(s, s, s)); inst.setMatrixAt(i, m); inst.setColorAt(i, c.set(p.c ? '#ff4d6d' : '#6b8a80')) })
     grp.add(inst)
     // base slab outline
     grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(8, 6.8, 1.2)), new THREE.LineBasicMaterial({ color: '#232a35' })))
@@ -97,13 +97,13 @@ const def: SceneDef = {
       if (leaf) {
         const mat = m.material as THREE.MeshStandardMaterial
         const on = t < 5.6 ? n.p > 0.5 : n.p > 0.167
-        const c = on ? '#ff4d6d' : '#5b7794'
+        const c = on ? '#ff4d6d' : '#6b8a80'
         mat.color.set(c); mat.emissive.set(c); mat.emissiveIntensity = on ? 1.1 : 0.2
       }
     })
     const az = -0.5 + t * 0.07
     camera.position.set(Math.sin(az) * 13 + 1.6, 4.2, Math.cos(az) * 13); camera.lookAt(1.9, 0, 0)
-    ov.legend([['#5b7794', 'majority class'], ['#ff4d6d', 'rare class'], ['#00e5a0', 'split']])
+    ov.legend([['#6b8a80', 'majority class'], ['#ff4d6d', 'rare class'], ['#00e5a0', 'split']])
     if (t < 3.6) ov.caption('CART from scratch', 'Splits grow the tree', 'Gini criterion, written in Python without a library')
     else if (t < 5.6) ov.caption('Imbalanced data', 'Standard leaves almost never call the rare class', 'Leaf probabilities sit below 0.5, so the minority is missed')
     else ov.caption('Cost-sensitive tree', 'C(FN) = 5 · C(FP) = 1 → threshold 0.167', 'Bayes-threshold leaves recover the rare class · 38 datasets, Wilcoxon signed-rank tests')

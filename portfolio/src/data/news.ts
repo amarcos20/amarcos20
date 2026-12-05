@@ -4,16 +4,18 @@ export interface NewsItem {
   title: string
   body: string
   preview: string
+  nubi?: boolean
 }
 
-// Add new milestones at the top; the list renders in the order given.
+// Newest first.
 export const news: NewsItem[] = [
   {
     date: 'DEC 2026',
     tag: 'Organizer / NUBI',
-    title: 'Organizing “LOKA na FCUP” with NUBI',
+    title: 'LOKA × NUBI at FCUP',
     body: 'Co-organized a full-scale bioinformatics & ML event at Faculdade de Ciências da Universidade do Porto with zero budget, bringing researchers and practitioners together.',
     preview: 'LOKA × NUBI\nFCUP · Porto\nbioinformatics + ML',
+    nubi: true,
   },
   {
     date: '2026',
@@ -23,31 +25,43 @@ export const news: NewsItem[] = [
     preview: 'Web Summit\nvolunteer',
   },
   {
-    date: '2026',
-    tag: 'Organizer / Armis Lab',
+    date: 'OCT 2026',
+    tag: 'Organizer / NUBI',
     title: 'Git & GitHub workshop with Armis Lab',
     body: 'Organized a hands-on Git and GitHub workshop together with Armis Lab, covering version control for bioinformatics work.',
     preview: 'Git + GitHub\nwith Armis Lab\nworkshop',
+    nubi: true,
   },
   {
-    date: '2026',
-    tag: 'Organizer / NUBI',
-    title: '“Bioinformatics at Global Scale” with Pedro Raposo',
-    body: 'Organized the talk by Pedro Raposo, “Bioinformatics at Global Scale”, for FCUP students through NUBI.',
-    preview: 'Pedro Raposo\nBioinformatics at\nGlobal Scale',
-  },
-  {
-    date: '2026',
-    tag: 'Organizer / NUBI',
-    title: 'Webinar with Fernando Delgado, galagos.ai',
-    body: 'Organized, through NUBI, a webinar with Fernando Delgado of galagos.ai.',
-    preview: 'Fernando Delgado\ngalagos.ai\nwebinar',
-  },
-  {
-    date: '2026',
+    date: 'SEP 2026',
     tag: 'Organizer / NUBI',
     title: 'Welcome reception for new Bioinformatics students',
     body: 'Organized the reception for the incoming Bioinformatics students, to meet the course community from the first week.',
     preview: 'Welcome\nnew Bioinformatics\nstudents',
+    nubi: true,
+  },
+  {
+    date: 'JUL 2026',
+    tag: 'Organizer / NUBI',
+    title: '“Bioinformatics at Global Scale” with Pedro Raposo, EMBL-EBI',
+    body: 'Organized the talk by Pedro Raposo of EMBL-EBI, “Bioinformatics at Global Scale”, for students through NUBI.',
+    preview: 'Pedro Raposo\nEMBL-EBI\nBioinformatics at\nGlobal Scale',
+    nubi: true,
+  },
+  {
+    date: 'MAY 2026',
+    tag: 'Organizer / NUBI',
+    title: 'Webinar with Fernando Delgado, galagos.ai',
+    body: 'Organized, through NUBI, a webinar with Fernando Delgado of galagos.ai.',
+    preview: 'Fernando Delgado\ngalagos.ai\nwebinar',
+    nubi: true,
+  },
+  {
+    date: 'APR 2026',
+    tag: 'Founder / NUBI',
+    title: 'Founded NUBI, Núcleo Universitário de Bioinformática',
+    body: 'Founded NUBI, the group behind the events listed here.',
+    preview: 'NUBI\nNúcleo Universitário\nde Bioinformática',
+    nubi: true,
   },
 ]

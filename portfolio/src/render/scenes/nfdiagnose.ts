@@ -26,13 +26,13 @@ const def: SceneDef = {
       scene.add(l); lines.push(l)
       for (let k = 0; k < 3; k++) { const t = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({ color: '#c8fff0' })); scene.add(t); tokens.push(t) }
     })
-    mcp = new THREE.Mesh(new THREE.OctahedronGeometry(0.55), new THREE.MeshStandardMaterial({ color: '#3b82f6', emissive: '#3b82f6', emissiveIntensity: 1, wireframe: false }))
+    mcp = new THREE.Mesh(new THREE.OctahedronGeometry(0.55), new THREE.MeshStandardMaterial({ color: '#8ff5cf', emissive: '#8ff5cf', emissiveIntensity: 1, wireframe: false }))
     mcp.position.copy(mcpPos); scene.add(mcp)
     const names = ['.nextflow.log', '.command.err', 'pipeline_info/', 'work/ab/12cd…']
     names.forEach((nm, i) => {
-      const c = textPlane([i === 1 ? 'exit status · limits' : i === 0 ? 'task history' : i === 2 ? 'trace · report' : 'command · output'], 2.2, 0.8, { title: nm, accent: '#3b82f6', fs: 24 })
+      const c = textPlane([i === 1 ? 'exit status · limits' : i === 0 ? 'task history' : i === 2 ? 'trace · report' : 'command · output'], 2.2, 0.8, { title: nm, accent: '#8ff5cf', fs: 24 })
       scene.add(c); cards.push(c)
-      beams.push(new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#3b82f6', transparent: true, opacity: 0.8 })))
+      beams.push(new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#8ff5cf', transparent: true, opacity: 0.8 })))
       scene.add(beams[i])
     })
     panel = textPlane(['failed task + exit status', 'the command that ran', 'limits actually enforced', 'end of the task output'], 3.6, 1.6, { title: 'evidence · a few kB', accent: '#00e5a0', fs: 25 })
@@ -80,7 +80,7 @@ const def: SceneDef = {
     const az = -0.25 + 0.5 * smooth(0, 10, t)
     camera.position.set(Math.sin(az) * 12.5, 2.2, Math.cos(az) * 12.5); camera.lookAt(0, -0.2, 0)
 
-    ov.legend([['#00e5a0', 'task completed'], ['#ff4d6d', 'task failed'], ['#3a4350', 'not run'], ['#3b82f6', 'MCP server (read-only)']])
+    ov.legend([['#00e5a0', 'task completed'], ['#ff4d6d', 'task failed'], ['#3a4350', 'not run'], ['#8ff5cf', 'MCP server (read-only)']])
     if (t < 3.3) ov.caption('Nextflow · nf-core', 'A pipeline is running…', 'Workstation or HPC cluster · local executor, Apptainer, SLURM')
     else if (t < 5.2) ov.caption('Run failed', 'Why did it stop?', 'Only files left on disk to go on')
     else if (t < 7.2) ov.caption('nf-diagnose-mcp', 'An AI assistant reads the evidence', 'Reads .nextflow.log, pipeline_info/ and the task work directories. Changes nothing')
