@@ -12,14 +12,12 @@ import genome from '../render/data/genome.json'
  *  2. A WebGL fragment shader samples that mask through a noise-warped lookup
  *     (the wavy edge), thresholds it, and paints the hidden artwork inside:
  *     the NUBI symbol over the real S. aureus genome map (CDS, GC content,
- *     GC skew) spinning in NUBI's purple-to-blue, a lattice and the DNA easter egg. Everything outside the mask stays transparent, so the
+ *     GC skew) spinning in NUBI's purple-to-blue, a lattice and the stats line. Everything outside the mask stays transparent, so the
  *     DOM headline underneath is the "base layer".
  *
  * Touch / no-hover devices get an auto-animating ghost pointer plus tap ripples.
  */
 
-const SEQ = 'ATGGCTCGTGCTACTCATTAGAATTAA'
-const AMINO = ['M', 'A', 'R', 'A', 'T', 'H', 'O', 'N', '*'] // TAG read as pyrrolysine (O)
 
 const VERT = `
 attribute vec2 a;
@@ -130,7 +128,7 @@ void main(){
     }
   }
 
-  // DNA easter egg
+  // stats line
   vec2 tu=(uv-u_textRect.xy)/u_textRect.zw;
   if(tu.x>0.&&tu.x<1.&&tu.y>0.&&tu.y<1.){
     vec4 t=texture2D(u_text,tu);
@@ -149,22 +147,20 @@ function buildTextCanvas(): HTMLCanvasElement {
   c.height = 250
   const ctx = c.getContext('2d')!
   const mono = '"JetBrains Mono Variable", ui-monospace, monospace'
-  ctx.font = `600 80px ${mono}`
-  const cw = ctx.measureText('A').width
-  const codons = SEQ.match(/.{3}/g)!
-  codons.forEach((codon, i) => {
-    const x = 10 + i * 3 * cw
-    ctx.font = `600 80px ${mono}`
+  const stats: [string, string][] = [['6', 'countries'], ['31', 'cities'], ['25', 'events']]
+  stats.forEach(([n, label], i) => {
+    const x = 10 + i * 460
+    ctx.font = `600 120px ${mono}`
     ctx.fillStyle = i % 2 ? '#ecdcff' : '#c9a6ff'
-    ctx.fillText(codon, x, 90)
-    ctx.font = `500 56px ${mono}`
+    ctx.fillText(n, x, 125)
+    const nw = ctx.measureText(n).width
+    ctx.font = `500 42px ${mono}`
     ctx.fillStyle = '#8db4ff'
-    const lw = ctx.measureText(AMINO[i]).width
-    ctx.fillText(AMINO[i], x + 1.5 * cw - lw / 2, 170)
+    ctx.fillText(label, x + nw + 14, 125)
   })
-  ctx.font = `400 28px ${mono}`
+  ctx.font = `400 30px ${mono}`
   ctx.fillStyle = '#8b949e'
-  ctx.fillText('translate it · read TAG as pyrrolysine', 10, 230)
+  ctx.fillText('in 2026', 10, 200)
   return c
 }
 

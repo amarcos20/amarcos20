@@ -1,4 +1,4 @@
-export type Category = 'AI & Deep Learning' | 'Genomics & Pipelines' | 'Data & Systems'
+export type Category = 'AI & Deep Learning' | 'Genomics & Pipelines' | 'Drug Design' | 'Data & Systems'
 
 export interface Project {
   id: string
@@ -16,6 +16,7 @@ export const categories: ('All' | Category)[] = [
   'All',
   'AI & Deep Learning',
   'Genomics & Pipelines',
+  'Drug Design',
   'Data & Systems',
 ]
 
@@ -124,6 +125,27 @@ export const projects: Project[] = [
       { k: 'Test', v: 'Wilcoxon signed-rank' },
     ],
     links: [{ label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-ML-ML1' }],
+  },
+  {
+    id: 'cadd',
+    video: 'cadd',
+    title: 'CADD: Abl Kinase Inhibitors',
+    category: 'Drug Design',
+    stack: ['Python', 'PyMOL', 'Docking', 'SwissADME'],
+    summary:
+      'Computer-aided drug design of Abl tyrosine kinase inhibitors: docking of two known inhibitors and of structurally modified analogues, with a reproducible ADMET comparison of the original and modified compounds.',
+    details: [
+      'Centred on inhibitors 06 (AST-487) and 35 (Palbociclib) and on the analogues modified from each of them.',
+      'Docking poses and the protein–ligand interactions are measured and audited with PyMOL scripts; sessions and compound sheets are generated from the same interaction tables.',
+      'A reproducible comparator reads the SwissADME exports and contrasts the original and the modified compound: six bioavailability axes, solubility models and drug-likeness.',
+      'Docking and SwissADME are screening tools: the results do not demonstrate biological activity, safety or bioavailability. The video morphs the real heavy-atom structures of inhibitor 06 into its modified analogue.',
+    ],
+    highlights: [
+      { k: 'Inhibitors', v: '06 · 35' },
+      { k: 'Inhibitor 06 MW', v: '529.6 → 547.6' },
+      { k: 'XLogP3', v: '3.84 → 4.43' },
+    ],
+    links: [{ label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-CADD' }],
   },
   {
     id: 'myc',
