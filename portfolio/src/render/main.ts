@@ -9,6 +9,7 @@ const loaders: Record<string, () => Promise<{ default: SceneDef }>> = {
   murmur: () => import('./scenes/murmur'),
   cart: () => import('./scenes/cart'),
   myc: () => import('./scenes/myc'),
+  contracts: () => import('./scenes/contracts'),
 }
 
 const id = new URLSearchParams(location.search).get('scene') ?? 'genome'

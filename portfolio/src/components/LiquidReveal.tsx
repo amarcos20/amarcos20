@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import genome from '../render/data/genome.json'
 
 /**
  * Liquid cursor reveal.
@@ -10,14 +11,13 @@ import { useEffect, useRef } from 'react'
  *     when the pointer stops.
  *  2. A WebGL fragment shader samples that mask through a noise-warped lookup
  *     (the wavy edge), thresholds it, and paints the hidden artwork inside:
- *     a procedurally rendered protein ribbon, a molecular lattice and the
- *     DNA easter egg. Everything outside the mask stays transparent, so the
+ *     the real S. aureus genome map (CDS, GC content, GC skew) spinning in
+ *     greens, a molecular lattice and the DNA easter egg. Everything outside the mask stays transparent, so the
  *     DOM headline underneath is the "base layer".
  *
  * Touch / no-hover devices get an auto-animating ghost pointer plus tap ripples.
  */
 
-const N = 64 // backbone points of the ribbon
 const SEQ = 'ATGGCTCGTGCTACTCATTAGAATTAA'
 const AMINO = ['M', 'A', 'R', 'A', 'T', 'H', 'O', 'N', '*'] // TAG read as pyrrolysine (O)
 
@@ -34,7 +34,9 @@ uniform float u_time;
 uniform sampler2D u_trail;
 uniform sampler2D u_text;
 uniform vec4 u_textRect;
-uniform vec3 u_pts[${N}];
+uniform sampler2D u_ring;
+uniform vec3 u_ringP; // centre.xy, half-size
+uniform float u_rot;
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){
@@ -42,14 +44,6 @@ float noise(vec2 p){
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x), mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x), f.y);
 }
 float fbm(vec2 p){ return .5*noise(p)+.25*noise(p*2.03)+.125*noise(p*4.1); }
-
-vec3 palette(float t){
-  vec3 a=vec3(0.0,0.90,0.63), b=vec3(0.10,0.75,0.95), c=vec3(0.23,0.51,0.96), d=vec3(0.78,0.36,0.95);
-  t=clamp(t,0.,1.)*3.;
-  if(t<1.) return mix(a,b,t);
-  if(t<2.) return mix(b,c,t-1.);
-  return mix(c,d,t-2.);
-}
 
 void main(){
   float aspect = u_res.x/u_res.y;
@@ -74,35 +68,19 @@ void main(){
   float dotv = smoothstep(.11,.04,dd)*(.2+.8*noise(gi*.35+u_time*.3));
   col += vec3(0.0,0.9,0.63)*dotv*.5;
 
-  // protein ribbon: nearest-to-camera tube wins
-  float bestZ=-9.; vec3 rc=vec3(0.); float cov=0.; float glow=0.; vec3 gcol=vec3(0.);
-  vec3 L = normalize(vec3(-.4,-.6,.7));
-  for(int i=0;i<${N - 1};i++){
-    vec3 A=u_pts[i]; vec3 B=u_pts[i+1];
-    vec2 pa=p-A.xy; vec2 ba=B.xy-A.xy;
-    float h=clamp(dot(pa,ba)/(dot(ba,ba)+1e-6),0.,1.);
-    vec2 dv=pa-ba*h;
-    float d=length(dv);
-    float z=mix(A.z,B.z,h);
-    float wid=.024+.013*z;
-    float gv=exp(-d*30.)*(.45+.55*(z*.5+.5));
-    if(gv>glow){ glow=gv; gcol=palette((float(i)+h)/${N - 1}.); }
-    if(d<wid && z>bestZ){
-      bestZ=z;
-      float s=d/wid;
-      vec2 nrm=normalize(vec2(-ba.y,ba.x)+1e-6);
-      float side=dot(dv,nrm)/wid;
-      vec3 n=normalize(vec3(side*nrm, sqrt(max(1.-side*side,0.))));
-      float diff=clamp(dot(n,L),0.,1.);
-      float spec=pow(clamp(dot(reflect(-L,n),vec3(0.,0.,1.)),0.,1.),22.);
-      vec3 base=palette((float(i)+h)/${N - 1}.);
-      float fog=.4+.6*(z*.5+.5);
-      rc=base*(.22+.95*diff)*fog+spec*.55;
-      cov=1.-smoothstep(.82,1.,s);
+  // genome map: polar texture, slowly rotating, with parallax toward the lattice
+  {
+    vec2 d = p - u_ringP.xy;
+    float ca = cos(u_rot), sa = sin(u_rot);
+    vec2 r = vec2(ca*d.x + sa*d.y, -sa*d.x + ca*d.y) / u_ringP.z;
+    vec2 tuv = r*.5 + .5;
+    if(tuv.x>0. && tuv.x<1. && tuv.y>0. && tuv.y<1.){
+      vec4 rt = texture2D(u_ring, tuv);
+      col = mix(col, rt.rgb, rt.a) + rt.rgb*rt.a*.35;
     }
+    float rr = length(d)/u_ringP.z;
+    col += vec3(0.0,.9,.63) * .05 * smoothstep(1.05,.4,rr);
   }
-  col += gcol*glow*.22;
-  col = mix(col, rc, cov*step(-8.,bestZ));
 
   // DNA easter egg
   vec2 tu=(uv-u_textRect.xy)/u_textRect.zw;
@@ -142,6 +120,42 @@ function buildTextCanvas(): HTMLCanvasElement {
   return c
 }
 
+/** Real S. aureus CI/BAC/25/13/W chromosome (CP071102.1), in greens only. */
+function buildRingCanvas(): HTMLCanvasElement {
+  const S = 1024, C = S / 2
+  const c = document.createElement('canvas')
+  c.width = c.height = S
+  const x = c.getContext('2d')!
+  const d = genome.CP071102
+  const L = d.length
+  const ang = (pos: number) => (pos / L) * Math.PI * 2 - Math.PI / 2
+  const arc = (a0: number, a1: number, r0: number, r1: number, color: string) => {
+    x.beginPath(); x.arc(C, C, r1, a0, a1); x.arc(C, C, r0, a1, a0, true); x.closePath(); x.fillStyle = color; x.fill()
+  }
+  const disc = x.createRadialGradient(C, C, 0, C, C, 480)
+  disc.addColorStop(0, 'rgba(0,229,160,.10)'); disc.addColorStop(1, 'rgba(0,229,160,.03)')
+  x.fillStyle = disc; x.beginPath(); x.arc(C, C, 480, 0, 7); x.fill()
+  // guide circles + Mb ticks
+  x.strokeStyle = 'rgba(0,229,160,.16)'; x.lineWidth = 1.5
+  for (const r of [452, 388, 340, 300, 260, 220, 160]) { x.beginPath(); x.arc(C, C, r, 0, 7); x.stroke() }
+  x.strokeStyle = 'rgba(214,255,241,.55)'; x.lineWidth = 2
+  for (let i = 0; i < 28; i++) { const a = ang((i / 10) * 1e6); if (i * 1e5 > L) break; x.beginPath(); x.moveTo(C + Math.cos(a) * 478, C + Math.sin(a) * 478); x.lineTo(C + Math.cos(a) * (i % 5 ? 486 : 498), C + Math.sin(a) * (i % 5 ? 486 : 498)); x.stroke() }
+  for (const [type, s, e, strand] of d.features as [string, number, number, number][]) {
+    const a0 = ang(s), a1 = Math.max(a0 + 0.0035, ang(e))
+    if (type === 'CDS') arc(a0, a1, strand > 0 ? 430 : 392, strand > 0 ? 470 : 428, strand > 0 ? '#00e5a0' : '#0aa57a')
+    else arc(a0, a1 + 0.01, 386, 474, '#e8fff6')
+  }
+  const n = d.gc.length, mean = d.gc.reduce((a, b) => a + b, 0) / n
+  for (let i = 0; i < n; i++) {
+    const a0 = ang((i / n) * L), a1 = ang(((i + 1) / n) * L) + 0.004
+    const dv = Math.max(-0.28, Math.min(0.28, (d.gc[i] - mean) * 7)) * 120
+    arc(a0, a1, Math.min(300, 300 + dv), Math.max(300, 300 + dv), 'rgba(125,255,210,.75)')
+    const sk = Math.max(-0.5, Math.min(0.5, d.skew[i] * 2.2)) * 120
+    arc(a0, a1, Math.min(220, 220 + sk), Math.max(220, 220 + sk), sk >= 0 ? '#5dffc6' : '#0a7a5a')
+  }
+  return c
+}
+
 export default function LiquidReveal() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -176,9 +190,10 @@ export default function LiquidReveal() {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
 
     const U = (n: string) => gl.getUniformLocation(prog, n)
-    const uRes = U('u_res'), uTime = U('u_time'), uPts = U('u_pts'), uRect = U('u_textRect')
+    const uRes = U('u_res'), uTime = U('u_time'), uRingP = U('u_ringP'), uRot = U('u_rot'), uRect = U('u_textRect')
     gl.uniform1i(U('u_trail'), 0)
     gl.uniform1i(U('u_text'), 1)
+gl.uniform1i(U('u_ring'), 2)
 
     const makeTex = (unit: number) => {
       const t = gl.createTexture()!
@@ -193,6 +208,19 @@ export default function LiquidReveal() {
     const trailTex = makeTex(0)
     const textTex = makeTex(1)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]))
+
+    // genome map, drawn once into a 2D canvas (all greens) and uploaded as a mipmapped texture
+    const ringTex = gl.createTexture()!
+    {
+      gl.activeTexture(gl.TEXTURE2)
+      gl.bindTexture(gl.TEXTURE_2D, ringTex)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, buildRingCanvas())
+      gl.generateMipmap(gl.TEXTURE_2D)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    }
 
     let disposed = false
     const uploadText = () => {
@@ -222,7 +250,6 @@ export default function LiquidReveal() {
 
     // ---------- state
     let W = 1, H = 1, qual = 1, tw = 224, th = 126
-    const pts = new Float32Array(N * 3)
     const st = {
       tx: 0, ty: 0, // target (css px, host space)
       inside: false, everMoved: false, lastMove: -1e9,
@@ -255,6 +282,8 @@ export default function LiquidReveal() {
         st.ty = head.y = head.py = H * 0.5
         bodies.forEach((b) => { b.x = b.px = head.x; b.y = b.py = head.y })
       }
+      const aspect = W / H
+      gl.uniform3f(uRingP, aspect > 1.2 ? aspect * 0.2 : 0, 0.02, Math.min(0.56, Math.max(0.36, aspect * 0.7)))
       // easter-egg rect, in uv space (top-left origin)
       const wpx = Math.min(W - 48, 680)
       const hpx = wpx * (250 / 1400)
@@ -290,32 +319,6 @@ export default function LiquidReveal() {
     let visible = true
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting })
     io.observe(host)
-
-    // ---------- ribbon geometry (CPU, uploaded as uniforms)
-    const buildRibbon = (time: number) => {
-      const aspect = W / H
-      const rot = time * 0.24 + (st.mx - 0.5) * 1.1
-      const cr = Math.cos(rot), sr = Math.sin(rot)
-      const pulse = 1 + 0.28 * Math.sin(time * 0.6) // slow fold / unfold
-      const scale = Math.min(1.1, aspect * 0.8)
-      const cx = aspect > 1.3 ? 0.14 : 0
-      for (let i = 0; i < N; i++) {
-        const s = i / (N - 1)
-        const u = s * Math.PI * 2
-        const ph = s * Math.PI * 2 * 4
-        const hr = 0.078 * pulse
-        const x = 0.5 * Math.sin(u + 0.4) + 0.12 * Math.sin(3 * u) + hr * Math.cos(ph)
-        const y = 0.26 * Math.sin(2 * u + 1.1) + hr * Math.sin(ph)
-        const z = 0.45 * Math.cos(1.5 * u + 0.3) + hr * Math.cos(ph + 1.2)
-        const x2 = x * cr + z * sr
-        const z2 = -x * sr + z * cr
-        const f = 1 + 0.5 * z2
-        pts[i * 3] = (x2 * f + cx) * scale
-        pts[i * 3 + 1] = y * f * scale
-        pts[i * 3 + 2] = Math.max(-1, Math.min(1, z2 / 0.6))
-      }
-      gl.uniform3fv(uPts, pts)
-    }
 
     // ---------- fluid stamping
     const stamp = (x: number, y: number, radius: number, alpha: number) => {
@@ -409,7 +412,7 @@ export default function LiquidReveal() {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, trail)
       gl.uniform2f(uRes, canvas.width, canvas.height)
       gl.uniform1f(uTime, reduced ? time * 0.25 : time)
-      buildRibbon(reduced ? time * 0.25 : time)
+      gl.uniform1f(uRot, (reduced ? time * 0.25 : time) * 0.07)
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
@@ -426,6 +429,7 @@ export default function LiquidReveal() {
       document.removeEventListener('pointerleave', onLeave)
       gl.deleteTexture(trailTex)
       gl.deleteTexture(textTex)
+      gl.deleteTexture(ringTex)
       gl.deleteBuffer(buf)
       gl.deleteProgram(prog)
     }

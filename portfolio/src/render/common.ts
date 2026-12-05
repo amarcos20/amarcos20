@@ -5,6 +5,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 
 export const W = 1280, H = 720
+export const PR = 1.5 // 1920x1080 output
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 export const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t) }
 export const easeOut = (x: number) => 1 - Math.pow(1 - clamp(x), 3)
@@ -57,13 +58,16 @@ export class Overlay {
 
 export function makeStage() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+  renderer.setPixelRatio(PR)
   renderer.setSize(W, H)
-  renderer.setPixelRatio(1)
   document.getElementById('stage')!.prepend(renderer.domElement)
   const scene = new THREE.Scene()
   scene.background = new THREE.Color('#090a0f')
   const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 200)
-  const composer = new EffectComposer(renderer)
+  const target = new THREE.WebGLRenderTarget(W * PR, H * PR, { samples: 4, type: THREE.HalfFloatType })
+  const composer = new EffectComposer(renderer, target)
+  composer.setPixelRatio(PR)
+  composer.setSize(W, H)
   composer.addPass(new RenderPass(scene, camera))
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.55, 0.6, 0.35))
   composer.addPass(new OutputPass())

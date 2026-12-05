@@ -126,21 +126,38 @@ export const projects: Project[] = [
     links: [{ label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-ML-ML1' }],
   },
   {
-    id: 'myc-etl',
+    id: 'myc',
     video: 'myc',
-    title: 'Myc.com & Portuguese Public Contracts ETL',
+    title: 'MYC Gene Portal',
     category: 'Data & Systems',
-    stack: ['Web', 'SQL', 'Bioinformatics'],
+    stack: ['Web', 'Bioinformatics', 'GitHub Pages'],
     summary:
-      'Interactive web portal and automated analysis pipeline exploring the MYC oncogene (amarcos20.github.io/biolabs.project), alongside a relational database & Flask app modeling 2024 Portuguese public contracts (FCUP-CC-DB).',
+      'Interactive web portal and automated analysis pipeline exploring the MYC oncogene: structure, function and regulation, its role in development, and its deregulation in cancer.',
     details: [
-      'Myc.com: an interactive web portal backed by an automated analysis pipeline exploring the MYC oncogene, published on GitHub Pages.',
-      'FCUP-CC-DB: a Jupyter ETL notebook cleans, deduplicates and indexes dimension tables (entities, CPV codes, execution places) and builds a relational SQLite database of 2024 Portuguese public contracts.',
-      'A Python server application sits on top of the database for exploration.',
+      'A study of the gene MYC and everything that surrounds it, published as an interactive website.',
+      'Covers the gene and its protein, normal functions in transcription regulation, the cell cycle and growth, and how expression is regulated.',
+      'Follows MYC through embryonic development, proliferation and differentiation, and into disease: how a proto-oncogene becomes an oncogene through amplification, translocation or mutation.',
+      'Backed by an automated analysis pipeline; group project at FCUP with Pedro Afonso and Afonso Silva.',
     ],
     links: [
-      { label: 'MYC portal (live)', href: 'https://amarcos20.github.io/biolabs.project' },
-      { label: 'FCUP-CC-DB repository', href: 'https://github.com/amarcos20/FCUP-CC-DB' },
+      { label: 'Live site', href: 'https://amarcos20.github.io/FCUP-BIOINF-GENEMYC/' },
+      { label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-BIOINF-GENEMYC' },
     ],
+  },
+  {
+    id: 'public-contracts',
+    video: 'contracts',
+    title: 'Portuguese Public Contracts ETL',
+    category: 'Data & Systems',
+    stack: ['Python', 'SQL', 'Flask'],
+    summary:
+      'Relational database and Flask app modeling 2024 Portuguese public contracts, built by an ETL notebook that cleans, deduplicates and indexes the source data.',
+    details: [
+      'A Jupyter ETL notebook holds all the transformation, validation and ID-generation logic.',
+      'It produces cleaned, deduplicated dimension tables indexed by ID (entities, CPV codes, places of execution) and the final relational SQLite database of 2024 contracts.',
+      'A Python server application sits on top of the database for exploration.',
+      'Group project at FCUP (database course), with Pedro Afonso, Artur Anselmo and Marcos Torres.',
+    ],
+    links: [{ label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-CC-DB' }],
   },
 ]
