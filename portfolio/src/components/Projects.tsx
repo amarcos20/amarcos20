@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { categories, projects, type Project } from '../data/projects'
 import Drawer from './Drawer'
+import ProjectVideo from './ProjectVideo'
 
 // asymmetric rhythm: wide / narrow, then narrow / wide
 const spans = ['md:col-span-7', 'md:col-span-5', 'md:col-span-5', 'md:col-span-7']
@@ -41,10 +42,11 @@ export default function Projects() {
           <button
             key={p.id}
             onClick={() => setOpen(p)}
-            className={`group relative flex min-h-[320px] flex-col justify-between bg-obsidian p-7 text-left transition-colors hover:bg-panel md:p-9 ${spans[i % 4]}`}
+            className={`group relative flex flex-col justify-between bg-obsidian p-7 text-left transition-colors hover:bg-panel md:p-9 ${spans[i % 4]}`}
           >
+            <ProjectVideo name={p.video} title={p.title} className="mb-7 aspect-video w-full border border-hair bg-panel object-cover" />
             <div>
-              <div className="mb-8 flex items-center justify-between">
+              <div className="mb-6 flex items-center justify-between">
                 <span className="label text-accent">{p.category}</span>
                 <span className="mono text-xs text-slate">{String(i + 1).padStart(2, '0')}</span>
               </div>

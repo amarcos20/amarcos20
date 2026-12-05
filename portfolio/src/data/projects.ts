@@ -2,6 +2,7 @@ export type Category = 'AI & Deep Learning' | 'Genomics & Pipelines' | 'Data & S
 
 export interface Project {
   id: string
+  video: string
   title: string
   category: Category
   stack: string[]
@@ -21,6 +22,7 @@ export const categories: ('All' | Category)[] = [
 export const projects: Project[] = [
   {
     id: 'var2fold',
+    video: 'var2fold',
     title: 'var2fold',
     category: 'AI & Deep Learning',
     stack: ['Python', 'AlphaFold', 'AlphaGenome'],
@@ -45,6 +47,7 @@ export const projects: Project[] = [
   },
   {
     id: 'nf-diagnose-mcp',
+    video: 'nfdiagnose',
     title: 'nf-diagnose-mcp',
     category: 'Genomics & Pipelines',
     stack: ['MCP', 'Nextflow', 'nf-core'],
@@ -65,6 +68,7 @@ export const projects: Project[] = [
   },
   {
     id: 'heart-murmur',
+    video: 'murmur',
     title: 'Heart Murmur Detection with Deep Learning',
     category: 'AI & Deep Learning',
     stack: ['PyTorch', '2D CNN', 'Bi-GRU'],
@@ -86,6 +90,7 @@ export const projects: Project[] = [
   },
   {
     id: 'hybrid-assembly',
+    video: 'genome',
     title: 'Hybrid Assembly & Annotation of Bacterial Genomes',
     category: 'Genomics & Pipelines',
     stack: ['Oxford Nanopore', 'Illumina', 'Prokka'],
@@ -101,6 +106,7 @@ export const projects: Project[] = [
   },
   {
     id: 'cart',
+    video: 'cart',
     title: 'Cost-Sensitive Decision Trees (CART from Scratch)',
     category: 'AI & Deep Learning',
     stack: ['Python', 'ML'],
@@ -121,6 +127,7 @@ export const projects: Project[] = [
   },
   {
     id: 'myc-etl',
+    video: 'myc',
     title: 'Myc.com & Portuguese Public Contracts ETL',
     category: 'Data & Systems',
     stack: ['Web', 'SQL', 'Bioinformatics'],

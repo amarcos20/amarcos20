@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Project } from '../data/projects'
+import ProjectVideo from './ProjectVideo'
 
 export default function Drawer({ project, onClose }: { project: Project | null; onClose: () => void }) {
   const panel = useRef<HTMLElement>(null)
@@ -42,6 +43,7 @@ export default function Drawer({ project, onClose }: { project: Project | null; 
               <span className="label text-accent">{p.category}</span>
               <button onClick={onClose} className="mono text-xs text-slate hover:text-paper">[ esc ] close ✕</button>
             </div>
+            <ProjectVideo key={p.id} name={p.video} title={p.title} controls className="mb-8 aspect-video w-full border border-hair bg-panel" />
             <h3 className="mb-6 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">{p.title}</h3>
             <p className="mb-8 leading-relaxed text-paper/90">{p.summary}</p>
 
