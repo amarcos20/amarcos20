@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { SceneDef, Ctx, smooth, lights, addDust, textPlane } from '../common'
 
-const G = new THREE.Color('#00e5a0'), R = new THREE.Color('#ff4d6d'), D = new THREE.Color('#3a4350')
+const G = new THREE.Color('#c45ae6'), R = new THREE.Color('#ff4d6d'), D = new THREE.Color('#3a4350')
 const nodes = [
   { n: 'SAMPLESHEET', p: [-5.6, 0, 0] }, { n: 'FASTQC', p: [-2.8, 1.8, 0.6] }, { n: 'TRIM', p: [-2.8, -1.8, -0.6] },
   { n: 'ALIGN', p: [0, -1.8, 0.8] }, { n: 'SORT', p: [2.8, -1.8, -0.5] }, { n: 'MULTIQC', p: [2.8, 1.8, 0.5] }, { n: 'REPORT', p: [5.6, 0, 0] },
@@ -26,16 +26,16 @@ const def: SceneDef = {
       scene.add(l); lines.push(l)
       for (let k = 0; k < 3; k++) { const t = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({ color: '#c8fff0' })); scene.add(t); tokens.push(t) }
     })
-    mcp = new THREE.Mesh(new THREE.OctahedronGeometry(0.55), new THREE.MeshStandardMaterial({ color: '#8ff5cf', emissive: '#8ff5cf', emissiveIntensity: 1, wireframe: false }))
+    mcp = new THREE.Mesh(new THREE.OctahedronGeometry(0.55), new THREE.MeshStandardMaterial({ color: '#6b8cf0', emissive: '#6b8cf0', emissiveIntensity: 1, wireframe: false }))
     mcp.position.copy(mcpPos); scene.add(mcp)
     const names = ['.nextflow.log', '.command.err', 'pipeline_info/', 'work/ab/12cd…']
     names.forEach((nm, i) => {
-      const c = textPlane([i === 1 ? 'exit status · limits' : i === 0 ? 'task history' : i === 2 ? 'trace · report' : 'command · output'], 2.2, 0.8, { title: nm, accent: '#8ff5cf', fs: 24 })
+      const c = textPlane([i === 1 ? 'exit status · limits' : i === 0 ? 'task history' : i === 2 ? 'trace · report' : 'command · output'], 2.2, 0.8, { title: nm, accent: '#6b8cf0', fs: 24 })
       scene.add(c); cards.push(c)
-      beams.push(new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#8ff5cf', transparent: true, opacity: 0.8 })))
+      beams.push(new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#6b8cf0', transparent: true, opacity: 0.8 })))
       scene.add(beams[i])
     })
-    panel = textPlane(['failed task + exit status', 'the command that ran', 'limits actually enforced', 'end of the task output'], 3.6, 1.6, { title: 'evidence · a few kB', accent: '#00e5a0', fs: 25 })
+    panel = textPlane(['failed task + exit status', 'the command that ran', 'limits actually enforced', 'end of the task output'], 3.6, 1.6, { title: 'evidence · a few kB', accent: '#c45ae6', fs: 25 })
     panel.position.set(-5.4, 3.6, 1.2); scene.add(panel)
     sweep = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.56, 64), new THREE.MeshBasicMaterial({ color: '#ff4d6d', transparent: true, side: THREE.DoubleSide }))
     sweep.position.copy(P(FAIL)); scene.add(sweep)
@@ -54,7 +54,7 @@ const def: SceneDef = {
     })
     edges.forEach(([a, b], e) => {
       const dead = failed && (a === FAIL || b === 4 || b === 6 || (a === 5) || a === 4)
-      ;(lines[e].material as THREE.LineBasicMaterial).color.set(dead ? '#222831' : '#00e5a0')
+      ;(lines[e].material as THREE.LineBasicMaterial).color.set(dead ? '#222831' : '#c45ae6')
       for (let k = 0; k < 3; k++) {
         const tk = tokens[e * 3 + k]
         const u = (t * 0.45 + k / 3 + e * 0.13) % 1
@@ -80,7 +80,7 @@ const def: SceneDef = {
     const az = -0.25 + 0.5 * smooth(0, 10, t)
     camera.position.set(Math.sin(az) * 12.5, 2.2, Math.cos(az) * 12.5); camera.lookAt(0, -0.2, 0)
 
-    ov.legend([['#00e5a0', 'task completed'], ['#ff4d6d', 'task failed'], ['#3a4350', 'not run'], ['#8ff5cf', 'MCP server (read-only)']])
+    ov.legend([['#c45ae6', 'task completed'], ['#ff4d6d', 'task failed'], ['#3a4350', 'not run'], ['#6b8cf0', 'MCP server (read-only)']])
     if (t < 3.3) ov.caption('Nextflow · nf-core', 'A pipeline is running…', 'Workstation or HPC cluster · local executor, Apptainer, SLURM')
     else if (t < 5.2) ov.caption('Run failed', 'Why did it stop?', 'Only files left on disk to go on')
     else if (t < 7.2) ov.caption('nf-diagnose-mcp', 'An AI assistant reads the evidence', 'Reads .nextflow.log, pipeline_info/ and the task work directories. Changes nothing')

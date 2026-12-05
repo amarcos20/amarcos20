@@ -56,7 +56,7 @@ export default function News() {
       >
         <div
           className={`mono w-56 whitespace-pre-line border bg-obsidian/95 p-4 text-xs leading-relaxed transition-all duration-200 ${
-            hover !== null && news[hover].nubi ? 'border-[#b04fd8]/60 text-[#d9a8f0] shadow-[0_0_40px_-10px_#9b3fc9]' : 'border-accent/50 text-accent shadow-[0_0_40px_-10px_#00e5a0]'
+            hover !== null && news[hover].nubi ? 'border-[#b04fd8]/60 text-[#d9a8f0] shadow-[0_0_40px_-10px_#9b3fc9]' : 'border-accent/50 text-accent shadow-[0_0_40px_-10px_#b87cf2]'
           } ${
             hover === null ? 'translate-y-2 opacity-0' : 'opacity-100'
           }`}

@@ -5,7 +5,8 @@
   --color-paper: #f4f4f0;
   --color-slate: #8b949e;
   --color-hair: #1f242d;
-  --color-accent: #00e5a0;
+  --color-accent: #b87cf2;
+  --color-accent2: #6b8cf0;
   --color-panel: #0d0f16;
   --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -60,4 +61,11 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent !important;
+}
+
+.grad {
+  background: linear-gradient(90deg, #c45ae6, #6b8cf0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }

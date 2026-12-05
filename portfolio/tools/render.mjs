@@ -17,7 +17,7 @@ for (const id of scenes) {
   page.on('pageerror', (e) => console.log('pageerror', e.message))
   page.on('console', (m) => m.type() === 'error' && console.log('console', m.text()))
   await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1.5 })
-  await page.goto(`http://localhost:5199/render.html?scene=${id}`)
+  await page.goto(`http://localhost:${process.env.PORT ?? 5199}/render.html?scene=${id}`)
   await page.waitForFunction('window.ready === true', { timeout: 60000 })
   const dur = await page.evaluate('window.duration')
   const frames = Math.round(dur * FPS)

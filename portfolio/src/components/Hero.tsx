@@ -13,7 +13,7 @@ export default function Hero() {
       {/* base layer */}
       <div className="relative z-0 flex h-full flex-col justify-end px-6 pb-16 pt-24 md:px-12 md:pb-20">
         <p className="label reveal mb-6" style={{ animationDelay: '.1s' }}>
-          <span className="text-accent">●</span> 3rd-year bioinformatics · University of Porto
+          <span className="grad">●</span> 3rd-year bioinformatics · University of Porto
         </p>
         <h1
           className="reveal max-w-[16ch] text-[clamp(2.9rem,9.4vw,9.5rem)] font-semibold leading-[0.92] tracking-[-0.04em]"

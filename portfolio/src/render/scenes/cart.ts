@@ -47,13 +47,13 @@ const def: SceneDef = {
     const g = new THREE.SphereGeometry(1, 8, 6)
     const inst = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.4 }), pts.length)
     const m = new THREE.Matrix4(), c = new THREE.Color()
-    pts.forEach((p, i) => { const s = p.c ? 0.12 : 0.06; m.compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion(), new THREE.Vector3(s, s, s)); inst.setMatrixAt(i, m); inst.setColorAt(i, c.set(p.c ? '#ff4d6d' : '#6b8a80')) })
+    pts.forEach((p, i) => { const s = p.c ? 0.12 : 0.06; m.compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion(), new THREE.Vector3(s, s, s)); inst.setMatrixAt(i, m); inst.setColorAt(i, c.set(p.c ? '#ff4d6d' : '#7d86a8')) })
     grp.add(inst)
     // base slab outline
     grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(8, 6.8, 1.2)), new THREE.LineBasicMaterial({ color: '#232a35' })))
     internal.forEach((n) => {
       const w = n.axis ? 8 : n.y1 - n.y0, h = n.axis ? n.x1 - n.x0 : 1.2
-      const pl = new THREE.Mesh(n.axis ? new THREE.PlaneGeometry(n.x1 - n.x0, 1.2) : new THREE.PlaneGeometry(1.2, n.y1 - n.y0), new THREE.MeshBasicMaterial({ color: '#00e5a0', transparent: true, opacity: 0.45, side: THREE.DoubleSide }))
+      const pl = new THREE.Mesh(n.axis ? new THREE.PlaneGeometry(n.x1 - n.x0, 1.2) : new THREE.PlaneGeometry(1.2, n.y1 - n.y0), new THREE.MeshBasicMaterial({ color: '#c45ae6', transparent: true, opacity: 0.45, side: THREE.DoubleSide }))
       void w; void h
       if (n.axis) { pl.rotation.x = Math.PI / 2; pl.position.set((n.x0 + n.x1) / 2, n.thr!, 0) }
       else { pl.rotation.y = Math.PI / 2; pl.position.set(n.thr!, (n.y0 + n.y1) / 2, 0) }
@@ -66,7 +66,7 @@ const def: SceneDef = {
     // tree diagram
     const tg = new THREE.Group(); tg.position.set(6.2, 0.2, 0); scene.add(tg)
     const place = (n: Node, x: number, y: number, dx: number) => {
-      const mm = new THREE.Mesh(new THREE.SphereGeometry(n.l ? 0.16 : 0.22, 14, 10), new THREE.MeshStandardMaterial({ color: '#00e5a0', emissive: '#00e5a0', emissiveIntensity: 0.5 }))
+      const mm = new THREE.Mesh(new THREE.SphereGeometry(n.l ? 0.16 : 0.22, 14, 10), new THREE.MeshStandardMaterial({ color: '#c45ae6', emissive: '#c45ae6', emissiveIntensity: 0.5 }))
       mm.position.set(x, y, 0); tg.add(mm)
       const e: { m: THREE.Mesh; n: Node; line?: THREE.Line } = { m: mm, n }
       treeNodes.push(e)
@@ -97,13 +97,13 @@ const def: SceneDef = {
       if (leaf) {
         const mat = m.material as THREE.MeshStandardMaterial
         const on = t < 5.6 ? n.p > 0.5 : n.p > 0.167
-        const c = on ? '#ff4d6d' : '#6b8a80'
+        const c = on ? '#ff4d6d' : '#7d86a8'
         mat.color.set(c); mat.emissive.set(c); mat.emissiveIntensity = on ? 1.1 : 0.2
       }
     })
     const az = -0.5 + t * 0.07
     camera.position.set(Math.sin(az) * 13 + 1.6, 4.2, Math.cos(az) * 13); camera.lookAt(1.9, 0, 0)
-    ov.legend([['#6b8a80', 'majority class'], ['#ff4d6d', 'rare class'], ['#00e5a0', 'split']])
+    ov.legend([['#7d86a8', 'majority class'], ['#ff4d6d', 'rare class'], ['#c45ae6', 'split']])
     if (t < 3.6) ov.caption('CART from scratch', 'Splits grow the tree', 'Gini criterion, written in Python without a library')
     else if (t < 5.6) ov.caption('Imbalanced data', 'Standard leaves almost never call the rare class', 'Leaf probabilities sit below 0.5, so the minority is missed')
     else ov.caption('Cost-sensitive tree', 'C(FN) = 5 · C(FP) = 1 → threshold 0.167', 'Bayes-threshold leaves recover the rare class · 38 datasets, Wilcoxon signed-rank tests')

@@ -7,7 +7,7 @@ const p = await b.newPage()
 p.on('pageerror', (e) => console.log('pageerror', e.message))
 p.on('console', (m) => m.type() === 'error' && console.log('console', m.text()))
 await p.setViewport({ width: 1280, height: 720 })
-await p.goto(`http://localhost:5199/render.html?scene=${id}`)
+await p.goto(`http://localhost:${process.env.PORT ?? 5199}/render.html?scene=${id}`)
 await p.waitForFunction('window.ready === true', { timeout: 60000 })
 for (const t of ts.split(',')) {
   await p.evaluate((t) => window.renderFrame(t), +t)

@@ -90,13 +90,13 @@ export function lights(scene: THREE.Scene) {
   const d = new THREE.DirectionalLight('#ffffff', 2.2)
   d.position.set(3, 6, 4)
   scene.add(d)
-  const e = new THREE.DirectionalLight('#00e5a0', 1.2)
+  const e = new THREE.DirectionalLight('#c45ae6', 1.2)
   e.position.set(-5, -2, -3)
   scene.add(e)
 }
 
 /** double helix of base pairs; returns group + positions of rungs. hi = index of the highlighted (mutated) base pair */
-export function makeHelix(n = 30, height = 7, radius = 0.7, turns = 3, hi = -1, c1 = '#00e5a0', c2 = '#8ff5cf') {
+export function makeHelix(n = 30, height = 7, radius = 0.7, turns = 3, hi = -1, c1 = '#c45ae6', c2 = '#6b8cf0') {
   const g = new THREE.Group()
   const sph = new THREE.SphereGeometry(0.12, 14, 10)
   const m1 = new THREE.MeshStandardMaterial({ color: c1, emissive: c1, emissiveIntensity: 0.55, roughness: 0.3 })
@@ -131,10 +131,10 @@ export function textPlane(lines: string[], w: number, h: number, opts: { title?:
   c.width = px; c.height = Math.round((px * h) / w)
   const x = c.getContext('2d')!
   x.fillStyle = opts.bg ?? '#0d0f16'; x.fillRect(0, 0, c.width, c.height)
-  x.strokeStyle = opts.accent ?? '#00e5a0'; x.lineWidth = 3; x.strokeRect(2, 2, c.width - 4, c.height - 4)
+  x.strokeStyle = opts.accent ?? '#c45ae6'; x.lineWidth = 3; x.strokeRect(2, 2, c.width - 4, c.height - 4)
   const fs = opts.fs ?? 26
   let y = 14 + fs
-  if (opts.title) { x.fillStyle = opts.accent ?? '#00e5a0'; x.font = `600 ${fs + 2}px "JetBrains Mono Variable", monospace`; x.fillText(opts.title, 18, y); y += fs * 1.5 }
+  if (opts.title) { x.fillStyle = opts.accent ?? '#c45ae6'; x.font = `600 ${fs + 2}px "JetBrains Mono Variable", monospace`; x.fillText(opts.title, 18, y); y += fs * 1.5 }
   x.fillStyle = '#c9d1d9'; x.font = `500 ${fs - 2}px "JetBrains Mono Variable", monospace`
   for (const l of lines) { x.fillText(l, 18, y); y += fs * 1.25 }
   const tex = new THREE.CanvasTexture(c)
