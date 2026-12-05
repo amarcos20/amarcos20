@@ -3,6 +3,7 @@ import Hero from './components/Hero'
 import Projects from './components/Projects'
 import News from './components/News'
 import Toolbox from './components/Toolbox'
+import CV from './components/CV'
 import Contact from './components/Contact'
 
 export default function App() {
@@ -14,6 +15,7 @@ export default function App() {
         <Projects />
         <News />
         <Toolbox />
+        <CV />
         <Contact />
       </main>
     </>
