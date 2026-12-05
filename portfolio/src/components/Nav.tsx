@@ -5,10 +5,20 @@ const links = [
   ['Contact', '#contact'],
 ]
 
-function Helix() {
+function Mark() {
+  // an open genome ring with an inner arc and a node: echoes the circular genome map used across the site
   return (
-    <svg width="14" height="18" viewBox="0 0 14 18" fill="none" aria-hidden="true" className="text-accent">
-      <path d="M2 1c10 3 0 6 10 8S2 14 12 17M12 1C2 4 12 7 2 9s10 5 0 8" stroke="currentColor" strokeWidth="1.3" />
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="am-g" x1="2" y1="2" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#c45ae6" />
+          <stop offset="1" stopColor="#6b8cf0" />
+        </linearGradient>
+      </defs>
+      <path d="M11 2.4a8.6 8.6 0 1 1-6.5 2.9" stroke="url(#am-g)" strokeWidth="2.1" strokeLinecap="round" />
+      <path d="M11 6.6a4.4 4.4 0 1 0 4.4 4.4" stroke="url(#am-g)" strokeWidth="1.7" strokeLinecap="round" />
+      <circle cx="11" cy="11" r="1.6" fill="url(#am-g)" />
+      <circle cx="4.1" cy="3.9" r="1.3" fill="#c45ae6" />
     </svg>
   )
 }
@@ -18,7 +28,7 @@ export default function Nav() {
     <header className="fixed inset-x-0 top-0 z-40 border-b border-hair bg-obsidian/75 backdrop-blur-md">
       <nav className="mx-auto flex h-14 max-w-[1500px] items-center justify-between gap-3 px-4 sm:px-6 md:px-12">
         <a href="#top" className="mono flex shrink-0 items-center gap-2 text-sm text-paper max-[520px]:text-[0.75rem]">
-          <span className="max-[400px]:hidden"><Helix /></span>
+          <span className="max-[400px]:hidden"><Mark /></span>
           afonso_marcos<span className="blink -ml-0.5 text-accent">▌</span>
         </a>
         <div className="flex min-w-0 items-center gap-6">

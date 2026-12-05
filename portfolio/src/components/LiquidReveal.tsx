@@ -36,6 +36,8 @@ uniform sampler2D u_text;
 uniform vec4 u_textRect;
 uniform sampler2D u_ring;
 uniform sampler2D u_logo;
+uniform sampler2D u_photo;
+uniform vec3 u_photoP; // centre.xy, half-height (photo is 3:4)
 uniform vec3 u_logoP; // centre.xy, half-height
 uniform float u_logoAr;
 uniform vec3 u_ringP; // centre.xy, half-size
@@ -83,6 +85,24 @@ void main(){
     }
     float rr = length(d)/u_ringP.z;
     col += vec3(.55,.3,1.) * .06 * smoothstep(1.05,.4,rr);
+  }
+
+  // portrait, graded toward the NUBI palette, framed with a gradient edge
+  {
+    vec2 d = p - u_photoP.xy;
+    vec2 hs = vec2(u_photoP.z*.75, u_photoP.z);
+    vec2 q = abs(d) - hs + .035;
+    float sd = length(max(q,0.)) + min(max(q.x,q.y),0.) - .035;
+    col += vec3(.55,.3,.95) * .28 * exp(-max(sd,0.)*10.);
+    if(sd < 0.){
+      vec3 ph = texture2D(u_photo, d/(hs*2.) + .5).rgb;
+      float l = dot(ph, vec3(.299,.587,.114));
+      vec3 duo = mix(vec3(.07,.03,.22), vec3(.88,.74,1.), l);
+      vec3 g = mix(ph, duo, .34) * vec3(1.02,.96,1.1);
+      g *= .82 + .18*smoothstep(-.16,-.02,-abs(sd+.0));
+      vec3 bc = mix(vec3(.77,.35,.9), vec3(.42,.55,.98), clamp(.5 + d.x/(hs.x*2.) - d.y/(hs.y*3.), 0., 1.));
+      col = mix(g, bc, smoothstep(-.009,-.003,sd));
+    }
   }
 
   // NUBI symbol, large, on top of the ring
@@ -204,11 +224,12 @@ export default function LiquidReveal() {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
 
     const U = (n: string) => gl.getUniformLocation(prog, n)
-    const uRes = U('u_res'), uTime = U('u_time'), uRingP = U('u_ringP'), uLogoP = U('u_logoP'), uLogoAr = U('u_logoAr'), uRot = U('u_rot'), uRect = U('u_textRect')
+    const uRes = U('u_res'), uTime = U('u_time'), uRingP = U('u_ringP'), uLogoP = U('u_logoP'), uPhotoP = U('u_photoP'), uLogoAr = U('u_logoAr'), uRot = U('u_rot'), uRect = U('u_textRect')
     gl.uniform1i(U('u_trail'), 0)
     gl.uniform1i(U('u_text'), 1)
 gl.uniform1i(U('u_ring'), 2)
 gl.uniform1i(U('u_logo'), 3)
+gl.uniform1i(U('u_photo'), 4)
 
     const makeTex = (unit: number) => {
       const t = gl.createTexture()!
@@ -256,6 +277,24 @@ gl.uniform1i(U('u_logo'), 3)
     }
     logo.src = `${import.meta.env.BASE_URL}nubi-lg.png`
     gl.uniform1f(uLogoAr, 1.08)
+
+    // portrait
+    const photoTex = gl.createTexture()!
+    gl.activeTexture(gl.TEXTURE4)
+    gl.bindTexture(gl.TEXTURE_2D, photoTex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([9, 10, 15, 255]))
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    const photo = new Image()
+    photo.onload = () => {
+      if (disposed) return
+      gl.activeTexture(gl.TEXTURE4)
+      gl.bindTexture(gl.TEXTURE_2D, photoTex)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo)
+    }
+    photo.src = `${import.meta.env.BASE_URL}afonso.jpg`
 
     let disposed = false
     const uploadText = () => {
@@ -319,7 +358,15 @@ gl.uniform1i(U('u_logo'), 3)
       }
       const aspect = W / H
       gl.uniform3f(uRingP, aspect > 1.2 ? aspect * 0.2 : 0, 0.02, Math.min(0.56, Math.max(0.36, aspect * 0.7)))
-      gl.uniform3f(uLogoP, aspect > 1.2 ? aspect * 0.2 : 0, 0.02, Math.min(0.36, Math.max(0.22, aspect * 0.4)))
+      // layout in hero units (height = 1): portrait centred, NUBI symbol to its left
+      const wide = aspect > 1.2
+      const hh = wide ? Math.min(0.37, aspect * 0.26) : aspect * 0.5
+      const px = wide ? 0 : aspect * 0.06
+      gl.uniform3f(uPhotoP, px, 0.01, hh)
+      const lh = wide ? Math.min(0.2, hh * 0.55) : 0.1
+      const lw = lh * 1.08
+      const lx = wide ? Math.max(px - hh * 0.75 - lw - 0.05, -aspect / 2 + lw + 0.03) : -aspect / 2 + lw + 0.03
+      gl.uniform3f(uLogoP, lx, wide ? 0.02 : -0.34, lh)
       // easter-egg rect, in uv space (top-left origin)
       const wpx = Math.min(W - 48, 680)
       const hpx = wpx * (250 / 1400)
@@ -467,6 +514,7 @@ gl.uniform1i(U('u_logo'), 3)
       gl.deleteTexture(textTex)
       gl.deleteTexture(ringTex)
       gl.deleteTexture(logoTex)
+      gl.deleteTexture(photoTex)
       gl.deleteBuffer(buf)
       gl.deleteProgram(prog)
     }

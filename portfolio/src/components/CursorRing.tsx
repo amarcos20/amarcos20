@@ -49,7 +49,7 @@ export default function CursorRing({ hostRef }: { hostRef: React.RefObject<HTMLE
       aria-hidden="true"
       className="pointer-events-none absolute left-0 top-0 z-20 opacity-0 transition-opacity duration-300 [@media(pointer:coarse)]:hidden"
     >
-      <div className="absolute -left-6 -top-6 h-12 w-12 rounded-full border border-accent/80 mix-blend-difference" />
+      <div className="absolute -left-6 -top-6 h-12 w-12 rounded-full border border-accent/80" />
       <div className="absolute -left-[2px] -top-[2px] h-1 w-1 rounded-full bg-accent" />
       <div className="mono absolute left-9 top-3 whitespace-nowrap bg-obsidian/80 px-2 py-1 text-[0.65rem] tracking-[0.12em] text-accent">
         <span ref={coords}>X 0000 / Y 0000</span>

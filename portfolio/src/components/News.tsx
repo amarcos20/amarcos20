@@ -31,12 +31,16 @@ export default function News() {
             key={n.title}
             onMouseEnter={() => setHover(i)}
             onMouseLeave={() => setHover(null)}
-            className="grid gap-4 border-b border-hair py-9 transition-colors hover:bg-panel md:grid-cols-[130px_260px_1fr] md:gap-10 md:px-4"
+            className="grid gap-4 border-b border-hair py-9 transition-colors hover:bg-panel md:grid-cols-[130px_300px_1fr] md:gap-10 md:px-4"
           >
             <span className="mono text-sm text-accent">{n.date}</span>
-            <span className="flex items-center gap-3 self-center">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center">
-                {n.nubi && <img src={`${import.meta.env.BASE_URL}nubi.png`} alt="NUBI" className="h-14 w-auto" loading="lazy" />}
+            <span className="flex flex-col justify-center gap-3 self-center">
+              <span className="flex items-center gap-3">
+                {n.nubi && <img src={`${import.meta.env.BASE_URL}nubi.png`} alt="NUBI" className="h-12 w-auto" loading="lazy" />}
+                {n.nubi && n.logos && <span className="mono text-slate">×</span>}
+                {n.logos?.map((l) => (
+                  <img key={l} src={`${import.meta.env.BASE_URL}logos/${l}.png`} alt={l} className="h-8 w-auto max-w-[120px] object-contain" loading="lazy" />
+                ))}
               </span>
               <span className={n.nubi ? 'label nubi-text' : 'label'}>{n.tag}</span>
             </span>
