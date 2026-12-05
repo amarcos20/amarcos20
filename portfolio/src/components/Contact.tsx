@@ -7,7 +7,7 @@ const rows = [
 export default function Contact() {
   return (
     <section id="contact" className="mx-auto max-w-[1500px] px-6 pb-12 pt-28 md:px-12">
-      <p className="label mb-3">05 / Contact</p>
+      <p className="label mb-3">07 / Contact</p>
       <h2 className="mb-6 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight md:text-7xl">
         Let&rsquo;s talk about <span className="grad">bioinformatics</span>.
       </h2>

@@ -3,7 +3,7 @@ import { toolbox } from '../data/toolbox'
 export default function Toolbox() {
   return (
     <section id="toolbox" className="mx-auto max-w-[1500px] px-6 py-28 md:px-12">
-      <p className="label mb-3">03 / Toolbox</p>
+      <p className="label mb-3">04 / Toolbox</p>
       <h2 className="mb-14 text-4xl font-semibold tracking-tight md:text-6xl">What I work with</h2>
       <div className="grid gap-px bg-hair sm:grid-cols-2 lg:grid-cols-4">
         {toolbox.map((t) => (

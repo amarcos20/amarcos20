@@ -1,6 +1,7 @@
 const links = [
   ['Projects', '#projects'],
   ['News', '#news'],
+  ['Awards', '#awards'],
   ['Toolbox', '#toolbox'],
   ['CV', '#cv'],
   ['Contact', '#contact'],
@@ -35,7 +36,7 @@ export default function Nav() {
         <div className="flex min-w-0 items-center gap-6">
           <ul className="flex items-center gap-2.5 sm:gap-6">
             {links.map(([l, h]) => (
-              <li key={h}>
+              <li key={h} className={h === '#toolbox' ? 'max-[560px]:hidden' : ''}>
                 <a href={h} className="text-[0.68rem] text-slate min-[400px]:text-[0.72rem] transition-colors hover:text-paper sm:text-sm">{l}</a>
               </li>
             ))}

@@ -267,16 +267,27 @@ gl.uniform1i(U('u_photo'), 4)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    const logo = new Image()
-    logo.onload = () => {
+    // NUBI symbol + partner logos stacked into one atlas texture (drawn once all have loaded)
+    const AW = 480, AH = 1060
+    gl.uniform1f(uLogoAr, AW / AH)
+    const files = ['nubi-lg.png', 'logos/loka.png', 'logos/embl.png', 'logos/galagos.png', 'logos/armislab.png', 'logos/websummit.png']
+    Promise.all(files.map((f) => new Promise<HTMLImageElement>((res) => {
+      const im = new Image(); im.onload = () => res(im); im.onerror = () => res(im); im.src = `${import.meta.env.BASE_URL}${f}`
+    }))).then((imgs) => {
       if (disposed) return
-      gl.uniform1f(uLogoAr, logo.width / logo.height)
+      const c = document.createElement('canvas'); c.width = AW; c.height = AH
+      const x = c.getContext('2d')!
+      const fit = (im: HTMLImageElement, cx: number, cy: number, bw: number, bh: number) => {
+        if (!im.naturalWidth) return
+        const k = Math.min(bw / im.naturalWidth, bh / im.naturalHeight)
+        x.drawImage(im, cx - (im.naturalWidth * k) / 2, cy - (im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k)
+      }
+      fit(imgs[0], AW / 2, 190, 420, 380)
+      imgs.slice(1).forEach((im, i) => fit(im, AW / 2, 470 + i * 128, 400, 90))
       gl.activeTexture(gl.TEXTURE3)
       gl.bindTexture(gl.TEXTURE_2D, logoTex)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, logo)
-    }
-    logo.src = `${import.meta.env.BASE_URL}nubi-lg.png`
-    gl.uniform1f(uLogoAr, 1.08)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)
+    })
 
     // portrait
     const photoTex = gl.createTexture()!
@@ -358,19 +369,26 @@ gl.uniform1i(U('u_photo'), 4)
       }
       const aspect = W / H
       gl.uniform3f(uRingP, aspect > 1.2 ? aspect * 0.2 : 0, 0.02, Math.min(0.56, Math.max(0.36, aspect * 0.7)))
-      // layout in hero units (height = 1): portrait centred, NUBI symbol to its left
+      // layout in hero units (height = 1): [NUBI + partner logos] [portrait]
       const wide = aspect > 1.2
-      const hh = wide ? Math.min(0.37, aspect * 0.26) : aspect * 0.5
-      const px = wide ? 0 : aspect * 0.06
+      const ar = 480 / 1060
+      let hh: number, px: number, lx: number
+      if (wide) {
+        hh = Math.min(0.37, aspect * 0.26)
+        px = 0
+        lx = Math.max(px - hh * 0.75 - hh * ar - 0.05, -aspect / 2 + hh * ar + 0.02)
+      } else {
+        hh = (aspect * 0.94 - 0.03) / (1.5 + 2 * ar)
+        const total = 2 * hh * 0.75 + 2 * hh * ar + 0.03
+        lx = -total / 2 + hh * ar
+        px = -total / 2 + 2 * hh * ar + 0.03 + hh * 0.75
+      }
       gl.uniform3f(uPhotoP, px, 0.01, hh)
-      const lh = wide ? Math.min(0.2, hh * 0.55) : 0.1
-      const lw = lh * 1.08
-      const lx = wide ? Math.max(px - hh * 0.75 - lw - 0.05, -aspect / 2 + lw + 0.03) : -aspect / 2 + lw + 0.03
-      gl.uniform3f(uLogoP, lx, wide ? 0.02 : -0.34, lh)
+      gl.uniform3f(uLogoP, lx, 0.01, hh)
       // easter-egg rect, in uv space (top-left origin)
       const wpx = Math.min(W - 48, 680)
       const hpx = wpx * (250 / 1400)
-      gl.uniform4f(uRect, 24 / W, 1 - (hpx + 28) / H, wpx / W, hpx / H)
+      gl.uniform4f(uRect, wide ? 1 - (24 + wpx) / W : 24 / W, 1 - (hpx + 28) / H, wpx / W, hpx / H)
     }
     const ro = new ResizeObserver(resize)
     ro.observe(host)
@@ -476,6 +494,9 @@ gl.uniform1i(U('u_photo'), 4)
         })
         tctx.globalCompositeOperation = 'source-over'
       }
+
+      // dev only: ?reveal=all opens the whole mask to inspect the hidden layer
+      if (import.meta.env.DEV && location.search.includes('reveal=all')) { tctx.globalCompositeOperation = 'source-over'; tctx.globalAlpha = 1; tctx.fillStyle = '#fff'; tctx.fillRect(0, 0, tw, th) }
 
       // tap ripples
       if (st.ripples.length) {

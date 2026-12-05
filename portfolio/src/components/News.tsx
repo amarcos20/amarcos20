@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { news } from '../data/news'
+import { news, type NewsItem } from '../data/news'
+import EventModal from './EventModal'
 
 export default function News() {
   const [hover, setHover] = useState<number | null>(null)
+  const [open, setOpen] = useState<NewsItem | null>(null)
   const float = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -31,7 +33,8 @@ export default function News() {
             key={n.title}
             onMouseEnter={() => setHover(i)}
             onMouseLeave={() => setHover(null)}
-            className="grid gap-4 border-b border-hair py-9 transition-colors hover:bg-panel md:grid-cols-[130px_300px_1fr] md:gap-10 md:px-4"
+            {...(n.stats && { role: 'button', tabIndex: 0, onClick: () => setOpen(n), onKeyDown: (e: React.KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setOpen(n)) })}
+            className={`${n.stats ? 'cursor-pointer' : ''} grid gap-4 border-b border-hair py-9 transition-colors hover:bg-panel md:grid-cols-[130px_300px_1fr] md:gap-10 md:px-4`}
           >
             <span className="mono text-sm text-accent">{n.date}</span>
             <span className="flex flex-col justify-center gap-3 self-center">
@@ -47,10 +50,13 @@ export default function News() {
             <div>
               <h3 className="mb-2 text-xl font-semibold tracking-tight md:text-2xl">{n.title}</h3>
               <p className="max-w-3xl text-sm leading-relaxed text-slate">{n.body}</p>
+              {n.stats && <p className="mono mt-3 text-xs text-accent">{n.stats.people} people · details →</p>}
             </div>
           </li>
         ))}
       </ol>
+
+      <EventModal item={open} onClose={() => setOpen(null)} />
 
       {/* hover-reveal floating preview (fine pointers only) */}
       <div

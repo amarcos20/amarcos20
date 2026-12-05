@@ -15,7 +15,7 @@ export default function CV() {
 
   return (
     <section id="cv" className="mx-auto max-w-[1500px] px-6 py-28 md:px-12">
-      <p className="label mb-3">04 / CV</p>
+      <p className="label mb-3">06 / CV</p>
       <div className="mb-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
         <h2 className="text-4xl font-semibold tracking-tight md:text-6xl">Curriculum vitae</h2>
         {state === 'ok' ? (
