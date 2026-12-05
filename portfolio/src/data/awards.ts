@@ -25,8 +25,21 @@ export const awards: Award[] = [
     kind: 'Award',
     title: 'ECML-PKDD sponsorship & invitation',
     issuer: 'ECML-PKDD',
-    date: '2025',
-    detail: 'Sponsorship and invitation to the conference, based on academic performance.',
+    date: '15 Sep 2025',
+    detail:
+      'Sponsorship and invitation to the European Conference on Machine Learning and Principles and Practice of Knowledge Discovery in Databases, held in Porto, based on academic performance. Attended on day one, 15 Sep.',
+    thumb: 'ecml-pkdd-2025-thumb.jpg',
+    file: 'ecml-pkdd-2025.jpg',
+  },
+  {
+    kind: 'Certificate',
+    title: 'Hackathon “Build With AI”',
+    issuer: 'Google Developer Groups · U.Porto & ISLA Gaia',
+    date: '15–16 Apr 2025',
+    detail:
+      'Certificate of participation in the Build With AI hackathon, held at the Department of Computer Science, FCUP, organised by GDG UPorto, GDG ISLA Gaia and NUCC.',
+    thumb: 'gdg-build-with-ai-2025-thumb.jpg',
+    file: 'gdg-build-with-ai-2025.jpg',
   },
   {
     kind: 'Certificate',

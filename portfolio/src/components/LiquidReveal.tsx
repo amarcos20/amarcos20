@@ -37,6 +37,8 @@ uniform vec4 u_textRect;
 uniform sampler2D u_ring;
 uniform sampler2D u_logo;
 uniform sampler2D u_photo;
+uniform sampler2D u_depth;
+uniform vec2 u_tilt;
 uniform vec3 u_photoP; // centre.xy, half-height (photo is 3:4)
 uniform vec3 u_logoP; // centre.xy, half-height
 uniform float u_logoAr;
@@ -87,23 +89,34 @@ void main(){
     col += vec3(.55,.3,1.) * .06 * smoothstep(1.05,.4,rr);
   }
 
-  // portrait, graded toward the NUBI palette, framed with a gradient edge
+  // portrait: background-free cut-out, rendered as voxel-like tiles with a depth map for parallax
   {
     vec2 d = p - u_photoP.xy;
     vec2 hs = vec2(u_photoP.z*.75, u_photoP.z);
-    vec2 q = abs(d) - hs + .035;
-    float sd = length(max(q,0.)) + min(max(q.x,q.y),0.) - .035;
-    col += vec3(.55,.3,.95) * .28 * exp(-max(sd,0.)*10.);
-    if(sd < 0.){
-      vec2 pc = vec2(40.,54.);
-      vec2 pt = (floor((d/(hs*2.) + .5)*pc) + .5)/pc;
-      vec3 ph = texture2D(u_photo, pt).rgb;
-      float l = dot(ph, vec3(.299,.587,.114));
-      vec3 duo = mix(vec3(.07,.03,.22), vec3(.88,.74,1.), l);
-      vec3 g = mix(ph, duo, .34) * vec3(1.02,.96,1.1);
-      g *= .82 + .18*smoothstep(-.16,-.02,-abs(sd+.0));
-      vec3 bc = mix(vec3(.77,.35,.9), vec3(.42,.55,.98), clamp(.5 + d.x/(hs.x*2.) - d.y/(hs.y*3.), 0., 1.));
-      col = mix(g, bc, smoothstep(-.009,-.003,sd));
+    vec2 t = d/(hs*2.) + .5;
+    if(t.x>0. && t.x<1. && t.y>0. && t.y<1.){
+      float z0 = texture2D(u_depth, t).r;
+      float fb = smoothstep(1., .80, t.y) * smoothstep(0., .06, t.x);
+      col += vec3(.55,.3,.95) * .30 * smoothstep(.05,.7,z0) * fb;              // glow behind the figure
+      vec2 ts = t - u_tilt*(z0-.35)*.05;                                   // depth-based parallax
+      vec2 pc = vec2(96.,128.);
+      vec2 cell = floor(ts*pc);
+      vec2 tc = (cell + .5)/pc;
+      if(tc.x>0. && tc.x<1. && tc.y>0. && tc.y<1.){
+        vec4 ph = texture2D(u_photo, tc);
+        if(ph.a > .5){
+          float zc = texture2D(u_depth, tc).r;
+          float l = dot(ph.rgb, vec3(.299,.587,.114));
+          vec3 duo = mix(vec3(.10,.04,.30), vec3(.92,.78,1.), clamp(l*1.5,0.,1.));
+          vec3 g = mix(ph.rgb*1.45, duo, .30) * vec3(1.03,.97,1.1);
+          vec2 cf = fract(ts*pc);
+          float e = smoothstep(0.,.14,min(min(cf.x,1.-cf.x),min(cf.y,1.-cf.y)));
+          g *= .8 + .2*e;
+          g += vec3(.55,.35,1.) * .22 * (1.-e) * zc;                       // lit edges of the tiles
+          g += vec3(.5,.3,.95) * .10 * (zc-.5) * (1. + u_tilt.x);          // simple directional light
+          col = mix(col, g, fb);
+        }
+      }
     }
   }
 
@@ -226,12 +239,14 @@ export default function LiquidReveal() {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
 
     const U = (n: string) => gl.getUniformLocation(prog, n)
+    const uTilt = U('u_tilt')
     const uRes = U('u_res'), uTime = U('u_time'), uRingP = U('u_ringP'), uLogoP = U('u_logoP'), uPhotoP = U('u_photoP'), uLogoAr = U('u_logoAr'), uRot = U('u_rot'), uRect = U('u_textRect')
     gl.uniform1i(U('u_trail'), 0)
     gl.uniform1i(U('u_text'), 1)
 gl.uniform1i(U('u_ring'), 2)
 gl.uniform1i(U('u_logo'), 3)
 gl.uniform1i(U('u_photo'), 4)
+gl.uniform1i(U('u_depth'), 5)
 
     const makeTex = (unit: number) => {
       const t = gl.createTexture()!
@@ -290,24 +305,30 @@ gl.uniform1i(U('u_photo'), 4)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)
     })
 
-    // portrait
-    const photoTex = gl.createTexture()!
-    gl.activeTexture(gl.TEXTURE4)
-    gl.bindTexture(gl.TEXTURE_2D, photoTex)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([9, 10, 15, 255]))
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    const photo = new Image()
-    photo.onload = () => {
-      if (disposed) return
-      gl.activeTexture(gl.TEXTURE4)
-      gl.bindTexture(gl.TEXTURE_2D, photoTex)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo)
+    // portrait cut-out (unit 4) and its depth map (unit 5)
+    const mkTex = (unit: number, px: number[], src: string) => {
+      const tex = gl.createTexture()!
+      gl.activeTexture(unit)
+      gl.bindTexture(gl.TEXTURE_2D, tex)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(px))
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+      const im = new Image()
+      im.onload = () => {
+        if (disposed) return
+        gl.activeTexture(unit)
+        gl.bindTexture(gl.TEXTURE_2D, tex)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im)
+      }
+      im.src = `${import.meta.env.BASE_URL}${src}`
+      return tex
     }
-    photo.src = `${import.meta.env.BASE_URL}afonso.jpg`
+    const photoTex = mkTex(gl.TEXTURE4, [0, 0, 0, 0], 'afonso-cut.png')
+    const depthTex = mkTex(gl.TEXTURE5, [0, 0, 0, 255], 'afonso-depth.png')
 
+    const tilt = { x: 0, y: 0 }
     let disposed = false
     const uploadText = () => {
       if (disposed) return
@@ -517,6 +538,9 @@ gl.uniform1i(U('u_photo'), 4)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, trail)
       gl.uniform2f(uRes, canvas.width, canvas.height)
       gl.uniform1f(uTime, reduced ? time * 0.25 : time)
+      tilt.x += ((st.tx / W - 0.5) * 2 - tilt.x) * (1 - Math.exp(-dt * 3))
+      tilt.y += ((st.ty / H - 0.5) * 2 - tilt.y) * (1 - Math.exp(-dt * 3))
+      gl.uniform2f(uTilt, tilt.x, tilt.y)
       gl.uniform1f(uRot, (reduced ? time * 0.25 : time) * 0.07)
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
@@ -537,6 +561,7 @@ gl.uniform1i(U('u_photo'), 4)
       gl.deleteTexture(ringTex)
       gl.deleteTexture(logoTex)
       gl.deleteTexture(photoTex)
+      gl.deleteTexture(depthTex)
       gl.deleteBuffer(buf)
       gl.deleteProgram(prog)
     }
