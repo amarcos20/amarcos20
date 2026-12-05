@@ -1,0 +1,92 @@
+import { useEffect, useRef } from 'react'
+import type { Project } from '../data/projects'
+
+export default function Drawer({ project, onClose }: { project: Project | null; onClose: () => void }) {
+  const panel = useRef<HTMLElement>(null)
+  const shown = useRef<Project | null>(null)
+  if (project) shown.current = project // keep content while the panel slides out
+  const p = shown.current
+  const open = project !== null
+
+  useEffect(() => {
+    if (!open) return
+    const prev = document.activeElement as HTMLElement | null
+    document.body.style.overflow = 'hidden'
+    panel.current?.focus()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+      prev?.focus?.()
+    }
+  }, [open, onClose])
+
+  return (
+    <div className={`fixed inset-0 z-50 ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
+      <div
+        onClick={onClose}
+        className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`}
+      />
+      <aside
+        ref={panel}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label={p?.title}
+        className={`absolute right-0 top-0 flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-hair bg-obsidian p-8 outline-none transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)] md:p-12 ${open ? 'translate-x-0' : 'translate-x-full'}`}
+      >
+        {p && (
+          <>
+            <div className="mb-10 flex items-center justify-between">
+              <span className="label text-accent">{p.category}</span>
+              <button onClick={onClose} className="mono text-xs text-slate hover:text-paper">[ esc ] close ✕</button>
+            </div>
+            <h3 className="mb-6 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">{p.title}</h3>
+            <p className="mb-8 leading-relaxed text-paper/90">{p.summary}</p>
+
+            {p.highlights && (
+              <dl className="mb-8 grid grid-cols-3 gap-px bg-hair">
+                {p.highlights.map((h) => (
+                  <div key={h.k} className="bg-obsidian p-4">
+                    <dt className="label mb-2 !text-[0.6rem]">{h.k}</dt>
+                    <dd className="mono text-sm text-accent">{h.v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            <p className="label mb-3">Technical details</p>
+            <ul className="mb-8 space-y-3 text-sm leading-relaxed text-slate">
+              {p.details.map((d) => (
+                <li key={d} className="flex gap-3"><span className="mono text-accent">›</span><span>{d}</span></li>
+              ))}
+            </ul>
+
+            <p className="label mb-3">Tools</p>
+            <div className="mb-10 flex flex-wrap gap-2">
+              {p.stack.map((s) => <span key={s} className="tag">{s}</span>)}
+            </div>
+
+            <div className="mt-auto flex flex-col gap-2">
+              {p.links.length === 0 && (
+                <p className="mono text-xs text-slate">No public repository for this project.</p>
+              )}
+              {p.links.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mono flex items-center justify-between border border-hair px-4 py-3 text-sm transition-colors hover:border-accent hover:text-accent"
+                >
+                  {l.label}<span>↗</span>
+                </a>
+              ))}
+            </div>
+          </>
+        )}
+      </aside>
+    </div>
+  )
+}
