@@ -8,9 +8,12 @@ export default function Contact() {
   return (
     <section id="contact" className="mx-auto max-w-[1500px] px-6 pb-12 pt-28 md:px-12">
       <p className="label mb-3">04 / Contact</p>
-      <h2 className="mb-14 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight md:text-7xl">
-        Let&rsquo;s talk about <span className="text-accent">biology</span>, models and pipelines.
+      <h2 className="mb-6 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight md:text-7xl">
+        Let&rsquo;s talk about <span className="text-accent">bioinformatics</span>.
       </h2>
+      <p className="mono mb-14 max-w-xl text-sm leading-relaxed text-slate">
+        Any idea or project, big or small: write me a line and we take it from there.
+      </p>
       <ul className="border-t border-hair">
         {rows.map(([k, v, h]) => (
           <li key={k} className="border-b border-hair">
