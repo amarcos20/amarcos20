@@ -37,6 +37,6 @@ Training for a marathon, alongside strength training and football.
 
 ## Contact
 
-[afonso20marcos@gmail.com](mailto:afonso20marcos@gmail.com) ·
+[afonso.marcos20@gmail.com](mailto:afonso.marcos20@gmail.com) ·
 [LinkedIn](https://www.linkedin.com/in/afonsomarcos20) ·
 [Portfolio](https://amarcos20.github.io/amarcos20/)

@@ -1,5 +1,5 @@
 const rows = [
-  ['Email', 'afonso20marcos@gmail.com', 'mailto:afonso20marcos@gmail.com'],
+  ['Email', 'afonso.marcos20@gmail.com', 'mailto:afonso.marcos20@gmail.com'],
   ['LinkedIn', 'in/afonsomarcos20', 'https://www.linkedin.com/in/afonsomarcos20/'],
   ['GitHub', 'amarcos20', 'https://github.com/amarcos20'],
 ]

@@ -95,7 +95,9 @@ void main(){
     float sd = length(max(q,0.)) + min(max(q.x,q.y),0.) - .035;
     col += vec3(.55,.3,.95) * .28 * exp(-max(sd,0.)*10.);
     if(sd < 0.){
-      vec3 ph = texture2D(u_photo, d/(hs*2.) + .5).rgb;
+      vec2 pc = vec2(40.,54.);
+      vec2 pt = (floor((d/(hs*2.) + .5)*pc) + .5)/pc;
+      vec3 ph = texture2D(u_photo, pt).rgb;
       float l = dot(ph, vec3(.299,.587,.114));
       vec3 duo = mix(vec3(.07,.03,.22), vec3(.88,.74,1.), l);
       vec3 g = mix(ph, duo, .34) * vec3(1.02,.96,1.1);
