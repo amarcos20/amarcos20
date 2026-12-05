@@ -1,6 +1,6 @@
 ```text
 >afonso_marcos | bioinformatics | University of Porto (FCUP / FFUP / ICBAS) | 3rd year
-ATGGCTCGTGCTACTCATTAGAATTAA
+ATTATGCCTCGTTAGGTTGAATAA
 ```
 
 <sub>Translate it, reading TAG as pyrrolysine.</sub>
