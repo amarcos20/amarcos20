@@ -39,7 +39,7 @@ uniform sampler2D u_logo;
 uniform sampler2D u_photo;
 uniform sampler2D u_depth;
 uniform vec2 u_tilt;
-uniform vec3 u_photoP; // centre.xy, half-height (photo is 3:4)
+uniform vec3 u_photoP; // centre.xy, half-height (photo is square)
 uniform vec3 u_logoP; // centre.xy, half-height
 uniform float u_logoAr;
 uniform vec3 u_ringP; // centre.xy, half-size
@@ -92,14 +92,14 @@ void main(){
   // portrait: background-free cut-out, rendered as voxel-like tiles with a depth map for parallax
   {
     vec2 d = p - u_photoP.xy;
-    vec2 hs = vec2(u_photoP.z*.75, u_photoP.z);
+    vec2 hs = vec2(u_photoP.z, u_photoP.z);
     vec2 t = d/(hs*2.) + .5;
     if(t.x>0. && t.x<1. && t.y>0. && t.y<1.){
       float z0 = texture2D(u_depth, t).r;
       float fb = smoothstep(1., .80, t.y) * smoothstep(0., .06, t.x);
       col += vec3(.55,.3,.95) * .30 * smoothstep(.05,.7,z0) * fb;              // glow behind the figure
       vec2 ts = t - u_tilt*(z0-.35)*.05;                                   // depth-based parallax
-      vec2 pc = vec2(96.,128.);
+      vec2 pc = vec2(96.,96.);
       vec2 cell = floor(ts*pc);
       vec2 tc = (cell + .5)/pc;
       if(tc.x>0. && tc.x<1. && tc.y>0. && tc.y<1.){
@@ -396,14 +396,14 @@ gl.uniform1i(U('u_depth'), 5)
       const ar = 480 / 1060
       let hh: number, px: number, lx: number
       if (wide) {
-        hh = Math.min(0.37, aspect * 0.26)
+        hh = Math.min(0.34, aspect * 0.24)
         px = 0
-        lx = Math.max(px - hh * 0.75 - hh * ar - 0.05, -aspect / 2 + hh * ar + 0.02)
+        lx = Math.max(px - hh - hh * ar - 0.05, -aspect / 2 + hh * ar + 0.02)
       } else {
-        hh = (aspect * 0.94 - 0.03) / (1.5 + 2 * ar)
-        const total = 2 * hh * 0.75 + 2 * hh * ar + 0.03
+        hh = (aspect * 0.94 - 0.03) / (2 + 2 * ar)
+        const total = 2 * hh + 2 * hh * ar + 0.03
         lx = -total / 2 + hh * ar
-        px = -total / 2 + 2 * hh * ar + 0.03 + hh * 0.75
+        px = -total / 2 + 2 * hh * ar + 0.03 + hh
       }
       gl.uniform3f(uPhotoP, px, 0.01, hh)
       gl.uniform3f(uLogoP, lx, 0.01, hh)
