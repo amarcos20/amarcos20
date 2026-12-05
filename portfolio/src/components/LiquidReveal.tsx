@@ -269,10 +269,10 @@ gl.uniform1i(U('u_photo'), 4)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    // NUBI symbol + partner logos stacked into one atlas texture (drawn once all have loaded)
+    // NUBI symbol, centred in a tall atlas so it sits level with the portrait
     const AW = 480, AH = 1060
     gl.uniform1f(uLogoAr, AW / AH)
-    const files = ['nubi-lg.png', 'logos/loka.png', 'logos/embl.png', 'logos/galagos.png', 'logos/armislab.png', 'logos/websummit.png']
+    const files = ['nubi-lg.png']
     Promise.all(files.map((f) => new Promise<HTMLImageElement>((res) => {
       const im = new Image(); im.onload = () => res(im); im.onerror = () => res(im); im.src = `${import.meta.env.BASE_URL}${f}`
     }))).then((imgs) => {
@@ -284,8 +284,7 @@ gl.uniform1i(U('u_photo'), 4)
         const k = Math.min(bw / im.naturalWidth, bh / im.naturalHeight)
         x.drawImage(im, cx - (im.naturalWidth * k) / 2, cy - (im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k)
       }
-      fit(imgs[0], AW / 2, 190, 420, 380)
-      imgs.slice(1).forEach((im, i) => fit(im, AW / 2, 470 + i * 128, 400, 90))
+      fit(imgs[0], AW / 2, AH / 2, 460, 560)
       gl.activeTexture(gl.TEXTURE3)
       gl.bindTexture(gl.TEXTURE_2D, logoTex)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)
