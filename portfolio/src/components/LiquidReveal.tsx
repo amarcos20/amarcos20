@@ -11,8 +11,8 @@ import genome from '../render/data/genome.json'
  *     when the pointer stops.
  *  2. A WebGL fragment shader samples that mask through a noise-warped lookup
  *     (the wavy edge), thresholds it, and paints the hidden artwork inside:
- *     the real S. aureus genome map (CDS, GC content, GC skew) spinning in
- *     greens, a molecular lattice and the DNA easter egg. Everything outside the mask stays transparent, so the
+ *     the NUBI symbol over the real S. aureus genome map (CDS, GC content,
+ *     GC skew) spinning in NUBI's purple-to-blue, a lattice and the DNA easter egg. Everything outside the mask stays transparent, so the
  *     DOM headline underneath is the "base layer".
  *
  * Touch / no-hover devices get an auto-animating ghost pointer plus tap ripples.
@@ -35,6 +35,9 @@ uniform sampler2D u_trail;
 uniform sampler2D u_text;
 uniform vec4 u_textRect;
 uniform sampler2D u_ring;
+uniform sampler2D u_logo;
+uniform vec3 u_logoP; // centre.xy, half-height
+uniform float u_logoAr;
 uniform vec3 u_ringP; // centre.xy, half-size
 uniform float u_rot;
 
@@ -59,14 +62,14 @@ void main(){
 
   // ---- hidden artwork
   vec2 p = (uv-.5)*vec2(aspect,1.);
-  vec3 col = mix(vec3(0.0,0.04,0.05), vec3(0.0,0.17,0.15), smoothstep(1.3,0.,length(p)));
+  vec3 col = mix(vec3(0.025,0.01,0.07), vec3(0.10,0.045,0.23), smoothstep(1.3,0.,length(p)));
 
   // molecular lattice
   vec2 g = p*15.; vec2 gi=floor(g); vec2 gf=fract(g)-.5;
   vec2 off = .2*vec2(sin(gi.y*1.7+u_time*.8+gi.x*.3), cos(gi.x*1.3+u_time*.7));
   float dd = length(gf-off);
   float dotv = smoothstep(.11,.04,dd)*(.2+.8*noise(gi*.35+u_time*.3));
-  col += vec3(0.0,0.9,0.63)*dotv*.5;
+  col += vec3(0.62,0.40,1.0)*dotv*.5;
 
   // genome map: polar texture, slowly rotating, with parallax toward the lattice
   {
@@ -76,10 +79,20 @@ void main(){
     vec2 tuv = r*.5 + .5;
     if(tuv.x>0. && tuv.x<1. && tuv.y>0. && tuv.y<1.){
       vec4 rt = texture2D(u_ring, tuv);
-      col = mix(col, rt.rgb, rt.a) + rt.rgb*rt.a*.35;
+      col = mix(col, rt.rgb*.8, rt.a*.7) + rt.rgb*rt.a*.18;
     }
     float rr = length(d)/u_ringP.z;
-    col += vec3(0.0,.9,.63) * .05 * smoothstep(1.05,.4,rr);
+    col += vec3(.55,.3,1.) * .06 * smoothstep(1.05,.4,rr);
+  }
+
+  // NUBI symbol, large, on top of the ring
+  {
+    vec2 d = p - u_logoP.xy;
+    vec2 lu = vec2(d.x/(u_logoP.z*2.*u_logoAr) + .5, d.y/(u_logoP.z*2.) + .5);
+    if(lu.x>0. && lu.x<1. && lu.y>0. && lu.y<1.){
+      vec4 lg = texture2D(u_logo, lu);
+      col = mix(col, lg.rgb*1.08, lg.a) + lg.rgb*lg.a*.22;
+    }
   }
 
   // DNA easter egg
@@ -89,7 +102,7 @@ void main(){
     col=mix(col,t.rgb,t.a);
   }
 
-  vec3 accent=vec3(0.0,0.9,0.63);
+  vec3 accent=mix(vec3(0.78,0.35,0.92), vec3(0.38,0.55,0.98), uv.x);
   gl_FragColor = vec4(col*alpha + accent*rim*.85, max(alpha, rim*.9));
 }`
 
@@ -107,7 +120,7 @@ function buildTextCanvas(): HTMLCanvasElement {
   codons.forEach((codon, i) => {
     const x = 10 + i * 3 * cw
     ctx.font = `600 80px ${mono}`
-    ctx.fillStyle = i % 2 ? '#d6fff1' : '#6dffcf'
+    ctx.fillStyle = i % 2 ? '#ecdcff' : '#c9a6ff'
     ctx.fillText(codon, x, 90)
     ctx.font = `500 56px ${mono}`
     ctx.fillStyle = '#8db4ff'
@@ -121,6 +134,7 @@ function buildTextCanvas(): HTMLCanvasElement {
 }
 
 /** Real S. aureus CI/BAC/25/13/W chromosome (CP071102.1), in greens only. */
+const nubi = (frac: number, l = 62) => `hsl(${295 - 70 * frac}, 75%, ${l}%)`
 function buildRingCanvas(): HTMLCanvasElement {
   const S = 1024, C = S / 2
   const c = document.createElement('canvas')
@@ -133,25 +147,25 @@ function buildRingCanvas(): HTMLCanvasElement {
     x.beginPath(); x.arc(C, C, r1, a0, a1); x.arc(C, C, r0, a1, a0, true); x.closePath(); x.fillStyle = color; x.fill()
   }
   const disc = x.createRadialGradient(C, C, 0, C, C, 480)
-  disc.addColorStop(0, 'rgba(0,229,160,.10)'); disc.addColorStop(1, 'rgba(0,229,160,.03)')
+  disc.addColorStop(0, 'rgba(170,110,255,.10)'); disc.addColorStop(1, 'rgba(170,110,255,.03)')
   x.fillStyle = disc; x.beginPath(); x.arc(C, C, 480, 0, 7); x.fill()
   // guide circles + Mb ticks
-  x.strokeStyle = 'rgba(0,229,160,.16)'; x.lineWidth = 1.5
+  x.strokeStyle = 'rgba(170,130,255,.2)'; x.lineWidth = 1.5
   for (const r of [452, 388, 340, 300, 260, 220, 160]) { x.beginPath(); x.arc(C, C, r, 0, 7); x.stroke() }
   x.strokeStyle = 'rgba(214,255,241,.55)'; x.lineWidth = 2
   for (let i = 0; i < 28; i++) { const a = ang((i / 10) * 1e6); if (i * 1e5 > L) break; x.beginPath(); x.moveTo(C + Math.cos(a) * 478, C + Math.sin(a) * 478); x.lineTo(C + Math.cos(a) * (i % 5 ? 486 : 498), C + Math.sin(a) * (i % 5 ? 486 : 498)); x.stroke() }
   for (const [type, s, e, strand] of d.features as [string, number, number, number][]) {
     const a0 = ang(s), a1 = Math.max(a0 + 0.0035, ang(e))
-    if (type === 'CDS') arc(a0, a1, strand > 0 ? 430 : 392, strand > 0 ? 470 : 428, strand > 0 ? '#00e5a0' : '#0aa57a')
+    if (type === 'CDS') arc(a0, a1, strand > 0 ? 430 : 392, strand > 0 ? 470 : 428, strand > 0 ? nubi(s / L) : nubi(s / L, 46))
     else arc(a0, a1 + 0.01, 386, 474, '#e8fff6')
   }
   const n = d.gc.length, mean = d.gc.reduce((a, b) => a + b, 0) / n
   for (let i = 0; i < n; i++) {
     const a0 = ang((i / n) * L), a1 = ang(((i + 1) / n) * L) + 0.004
     const dv = Math.max(-0.28, Math.min(0.28, (d.gc[i] - mean) * 7)) * 120
-    arc(a0, a1, Math.min(300, 300 + dv), Math.max(300, 300 + dv), 'rgba(125,255,210,.75)')
+    arc(a0, a1, Math.min(300, 300 + dv), Math.max(300, 300 + dv), nubi(i / n, 72))
     const sk = Math.max(-0.5, Math.min(0.5, d.skew[i] * 2.2)) * 120
-    arc(a0, a1, Math.min(220, 220 + sk), Math.max(220, 220 + sk), sk >= 0 ? '#5dffc6' : '#0a7a5a')
+    arc(a0, a1, Math.min(220, 220 + sk), Math.max(220, 220 + sk), sk >= 0 ? nubi(i / n, 68) : nubi(i / n, 40))
   }
   return c
 }
@@ -190,10 +204,11 @@ export default function LiquidReveal() {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
 
     const U = (n: string) => gl.getUniformLocation(prog, n)
-    const uRes = U('u_res'), uTime = U('u_time'), uRingP = U('u_ringP'), uRot = U('u_rot'), uRect = U('u_textRect')
+    const uRes = U('u_res'), uTime = U('u_time'), uRingP = U('u_ringP'), uLogoP = U('u_logoP'), uLogoAr = U('u_logoAr'), uRot = U('u_rot'), uRect = U('u_textRect')
     gl.uniform1i(U('u_trail'), 0)
     gl.uniform1i(U('u_text'), 1)
 gl.uniform1i(U('u_ring'), 2)
+gl.uniform1i(U('u_logo'), 3)
 
     const makeTex = (unit: number) => {
       const t = gl.createTexture()!
@@ -221,6 +236,26 @@ gl.uniform1i(U('u_ring'), 2)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     }
+
+    // NUBI symbol (transparent PNG), uploaded when it has loaded
+    const logoTex = gl.createTexture()!
+    gl.activeTexture(gl.TEXTURE3)
+    gl.bindTexture(gl.TEXTURE_2D, logoTex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]))
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    const logo = new Image()
+    logo.onload = () => {
+      if (disposed) return
+      gl.uniform1f(uLogoAr, logo.width / logo.height)
+      gl.activeTexture(gl.TEXTURE3)
+      gl.bindTexture(gl.TEXTURE_2D, logoTex)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, logo)
+    }
+    logo.src = `${import.meta.env.BASE_URL}nubi-lg.png`
+    gl.uniform1f(uLogoAr, 1.08)
 
     let disposed = false
     const uploadText = () => {
@@ -284,6 +319,7 @@ gl.uniform1i(U('u_ring'), 2)
       }
       const aspect = W / H
       gl.uniform3f(uRingP, aspect > 1.2 ? aspect * 0.2 : 0, 0.02, Math.min(0.56, Math.max(0.36, aspect * 0.7)))
+      gl.uniform3f(uLogoP, aspect > 1.2 ? aspect * 0.2 : 0, 0.02, Math.min(0.36, Math.max(0.22, aspect * 0.4)))
       // easter-egg rect, in uv space (top-left origin)
       const wpx = Math.min(W - 48, 680)
       const hpx = wpx * (250 / 1400)
@@ -430,6 +466,7 @@ gl.uniform1i(U('u_ring'), 2)
       gl.deleteTexture(trailTex)
       gl.deleteTexture(textTex)
       gl.deleteTexture(ringTex)
+      gl.deleteTexture(logoTex)
       gl.deleteBuffer(buf)
       gl.deleteProgram(prog)
     }
