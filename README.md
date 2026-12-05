@@ -9,6 +9,8 @@ I study bioinformatics in Porto. Right now I am exploring the most advanced
 tools in AI and bioinformatics, from protein structure prediction and genomic
 foundation models to reproducible pipelines at cluster scale.
 
+Portfolio: [amarcos20.github.io/amarcos20](https://amarcos20.github.io/amarcos20/)
+
 ## Toolbox
 
 | Area | Tools | What I use them for |
@@ -27,7 +29,7 @@ foundation models to reproducible pipelines at cluster scale.
 - Building [nf-diagnose-mcp](https://github.com/amarcos20/nf-diagnose-mcp),
   a read-only server that works out why a Nextflow / nf-core run failed
   from the files it left on disk.
-- Going deeper into deep learning and transcriptomics.
+- Learning spatial transcriptomics, alongside deep learning and transcriptomics.
 
 ## Away from the screen
 
@@ -36,4 +38,5 @@ Training for a marathon, alongside strength training and football.
 ## Contact
 
 [afonso20marcos@gmail.com](mailto:afonso20marcos@gmail.com) ·
-[LinkedIn](https://www.linkedin.com/in/afonsomarcos20)
+[LinkedIn](https://www.linkedin.com/in/afonsomarcos20) ·
+[Portfolio](https://amarcos20.github.io/amarcos20/)
