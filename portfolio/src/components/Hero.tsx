@@ -20,9 +20,7 @@ export default function Hero() {
           style={{ animationDelay: '.2s' }}
         >
           Afonso Marcos
-          <span className="block text-slate">
-            — Bioinformatics <span className="text-paper">&amp;</span> AI for&nbsp;Biology
-          </span>
+          <span className="block text-slate">Bioinformatics <span className="text-paper">and</span> AI</span>
         </h1>
         <p
           className="reveal mt-8 max-w-xl text-base leading-relaxed text-slate md:text-lg"
