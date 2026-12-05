@@ -41,7 +41,7 @@ export const news: NewsItem[] = [
     },
   },
   {
-    date: '2026',
+    date: 'NOV 2026',
     tag: 'Volunteer / Web Summit',
     title: 'Volunteer at Web Summit',
     logos: ['websummit'],
