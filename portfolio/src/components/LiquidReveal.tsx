@@ -147,7 +147,7 @@ function buildTextCanvas(): HTMLCanvasElement {
   c.height = 250
   const ctx = c.getContext('2d')!
   const mono = '"JetBrains Mono Variable", ui-monospace, monospace'
-  const stats: [string, string][] = [['6', 'countries'], ['31', 'cities'], ['25', 'events']]
+  const stats: [string, string][] = [['6', 'countries'], ['27', 'cities'], ['31', 'events']]
   stats.forEach(([n, label], i) => {
     const x = 10 + i * 460
     ctx.font = `600 120px ${mono}`
