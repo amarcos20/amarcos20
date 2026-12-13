@@ -47,7 +47,7 @@ export default function Projects() {
             <ProjectVideo name={p.video} title={p.title} className="mb-7 aspect-video w-full border border-hair bg-panel object-cover" />
             <div>
               <div className="mb-6 flex items-center justify-between">
-                <span className="label text-accent">{p.category}</span>
+                <span className="label text-accent">{p.category}{p.status ? ` · ${p.status}` : ''}</span>
                 <span className="mono text-xs text-slate">{String(i + 1).padStart(2, '0')}</span>
               </div>
               <h3 className="mb-4 text-2xl font-semibold leading-tight tracking-tight md:text-3xl">{p.title}</h3>

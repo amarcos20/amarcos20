@@ -26,10 +26,11 @@ Portfolio: [amarcos20.github.io/amarcos20](https://amarcos20.github.io/amarcos20
 
 ## Now
 
-- Building [nf-diagnose-mcp](https://github.com/amarcos20/nf-diagnose-mcp),
-  a read-only server that works out why a Nextflow / nf-core run failed
-  from the files it left on disk.
-- Learning spatial transcriptomics, alongside deep learning and transcriptomics.
+- Replicating a 2026 Cancer Cell Visium study of colorectal cancer metastases
+  in [spatial-transcriptomics](https://github.com/amarcos20/spatial-transcriptomics).
+- Benchmarking protein and DNA language models on antibiotic-resistance
+  variants in [amr-esm-probe](https://github.com/amarcos20/amr-esm-probe), and
+  phage protein annotation in [viralannotbench](https://github.com/amarcos20/viralannotbench).
 
 ## Away from the screen
 

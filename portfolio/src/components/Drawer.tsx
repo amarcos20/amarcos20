@@ -45,6 +45,7 @@ export default function Drawer({ project, onClose }: { project: Project | null; 
             </div>
             <ProjectVideo key={p.id} name={p.video} title={p.title} controls className="mb-8 aspect-video w-full border border-hair bg-panel" />
             <h3 className="mb-6 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">{p.title}</h3>
+            {p.status && <p className="mono mb-4 text-xs text-accent">{p.status}</p>}
             <p className="mb-8 leading-relaxed text-paper/90">{p.summary}</p>
 
             {p.highlights && (
@@ -64,6 +65,10 @@ export default function Drawer({ project, onClose }: { project: Project | null; 
                 <li key={d} className="flex gap-3"><span className="mono text-accent">›</span><span>{d}</span></li>
               ))}
             </ul>
+
+            <Section title="Why it is built this way" items={p.why} />
+            <Section title="What I learned" items={p.learned} />
+            <Section title="Next" items={p.next} />
 
             <p className="label mb-3">Tools</p>
             <div className="mb-10 flex flex-wrap gap-2">
@@ -90,5 +95,19 @@ export default function Drawer({ project, onClose }: { project: Project | null; 
         )}
       </aside>
     </div>
+  )
+}
+
+function Section({ title, items }: { title: string; items?: string[] }) {
+  if (!items?.length) return null
+  return (
+    <>
+      <p className="label mb-3">{title}</p>
+      <ul className="mb-8 space-y-3 text-sm leading-relaxed text-slate">
+        {items.map((d) => (
+          <li key={d} className="flex gap-3"><span className="mono text-accent">›</span><span>{d}</span></li>
+        ))}
+      </ul>
+    </>
   )
 }

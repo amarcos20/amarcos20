@@ -53,6 +53,7 @@ const items = [
     title: 'Foundation models for biology',
     art: <Foundation />,
     text: 'Large models pre-trained on genomes, proteins and cells, then adapted to new tasks, from variant effect prediction to protein structure.',
+    link: { label: 'ESM-2 and Evo 2 on resistance variants ↗', href: 'https://github.com/amarcos20/amr-esm-probe' },
   },
 ]
 
