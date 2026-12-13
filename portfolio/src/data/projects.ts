@@ -114,12 +114,13 @@ export const projects: Project[] = [
     details: [
       'Reads the Space Ranger matrices directly (GEO ships no .h5) and infers the tissue of origin of each sample from marker panels: it matches the authors\' annotation in 36 of 37 samples.',
       'Builds a harmonised 22-cell-type scRNA-seq reference from a colorectal atlas and a normal-liver atlas, and trains cell2location signatures with the atlas as batch.',
-      'Next: per-sample deconvolution on GPU, proximity to the tumour border (macro versus micro metastases, paper Fig. 6) and a new test of the barrier with distance-resolved correlations.',
+      'cell2location has run on three liver samples on a local 8 GB GPU, with a QC against the pathologist annotation and marker signatures (tumour-cell fraction 0.61-0.73 inside the tumour against 0.02-0.14 outside, but agreement with tumour markers drops to 0.52 in one sample).',
+      'A first barrier test (mixed model on 13 foci from two samples, only two of them micrometastases) is inconclusive and is reported as such. Next: the remaining samples, proximity to the tumour border (paper Fig. 6) and a larger barrier test.',
     ],
     highlights: [
       { k: 'Samples', v: '37 Visium' },
       { k: 'Tissue ID', v: '36 / 37 match' },
-      { k: 'Reference', v: '22 cell types' },
+      { k: 'Deconvolved', v: '3 samples' },
     ],
     why: [
       'Validate reading and QC with cheap marker-based tissue calls before spending GPU time on deconvolution.',
@@ -129,10 +130,11 @@ export const projects: Project[] = [
     ],
     learned: [
       'Memory shapes the code: an 8 GB dense matrix does not fit, so the reference is read in blocks and made sparse immediately.',
+      'Fractions of a spot sum to 1, so more myCAF in a ring means less CD8 by construction; the barrier test uses CD8 inside the tumour and cells per spot as a control.',
       'Replication starts by reading the method sceptically: the paper uses metaprograms, and testing the barrier with deconvolution is a different question.',
     ],
     next: [
-      'Map the 13 liver samples with macro and micro metastases, then run the proximity analysis and compare with the paper.',
+      'Map the remaining liver samples with macro and micro metastases, then run the proximity analysis and compare with the paper.',
       'Test sensitivity to cell2location hyperparameters and add a spatial permutation null.',
     ],
     links: [
