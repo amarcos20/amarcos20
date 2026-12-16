@@ -43,7 +43,11 @@ export default function Drawer({ project, onClose }: { project: Project | null; 
               <span className="label text-accent">{p.category}</span>
               <button onClick={onClose} className="mono text-xs text-slate hover:text-paper">[ esc ] close ✕</button>
             </div>
-            <ProjectVideo key={p.id} name={p.video} title={p.title} controls className="mb-8 aspect-video w-full border border-hair bg-panel" />
+            {p.figure ? (
+              <img src={`${import.meta.env.BASE_URL}${p.figure.src}`} alt={p.figure.alt} className="mb-8 w-full border border-hair bg-white" />
+            ) : (
+              <ProjectVideo key={p.id} name={p.video} title={p.title} controls className="mb-8 aspect-video w-full border border-hair bg-panel" />
+            )}
             <h3 className="mb-6 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">{p.title}</h3>
             {p.status && <p className="mono mb-4 text-xs text-accent">{p.status}</p>}
             <p className="mb-8 leading-relaxed text-paper/90">{p.summary}</p>

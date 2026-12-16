@@ -9,7 +9,9 @@ const spans = ['md:col-span-7', 'md:col-span-5', 'md:col-span-5', 'md:col-span-7
 export default function Projects() {
   const [filter, setFilter] = useState<(typeof categories)[number]>('All')
   const [open, setOpen] = useState<Project | null>(null)
-  const list = projects.filter((p) => filter === 'All' || p.category === filter)
+  const featured = projects.find((p) => p.featured)
+  const list = projects.filter((p) => !p.featured && (filter === 'All' || p.category === filter))
+  const showFeatured = featured && (filter === 'All' || featured.category === filter)
 
   return (
     <section id="projects" className="mx-auto max-w-[1500px] px-6 py-28 md:px-12">
@@ -36,6 +38,47 @@ export default function Projects() {
           ))}
         </div>
       </div>
+
+      {showFeatured && featured && (
+        <button
+          onClick={() => setOpen(featured)}
+          className="group mb-px grid w-full grid-cols-1 gap-8 border border-hair bg-obsidian p-7 text-left transition-colors hover:bg-panel md:grid-cols-12 md:p-10"
+        >
+          <div className="flex flex-col justify-between md:col-span-5">
+            <div>
+              <div className="mb-6 flex items-center gap-3">
+                <span className="label text-accent">Featured</span>
+                {featured.status && <span className="mono rounded-full border border-accent px-3 py-1 text-[0.65rem] text-accent">{featured.status}</span>}
+              </div>
+              <h3 className="mb-4 text-3xl font-semibold leading-tight tracking-tight md:text-5xl">{featured.title}</h3>
+              <p className="max-w-prose text-sm leading-relaxed text-slate md:text-base">{featured.summary}</p>
+            </div>
+            <div className="mt-8">
+              {featured.highlights && (
+                <dl className="mb-6 grid grid-cols-3 gap-px bg-hair">
+                  {featured.highlights.map((h) => (
+                    <div key={h.k} className="bg-obsidian p-4">
+                      <dt className="label mb-2 !text-[0.6rem]">{h.k}</dt>
+                      <dd className="mono text-sm text-accent">{h.v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <span className="mono text-xs text-slate transition-all group-hover:translate-x-1 group-hover:text-accent">Details, methods and caveats →</span>
+            </div>
+          </div>
+          {featured.figure && (
+            <div className="flex items-center md:col-span-7">
+              <img
+                src={`${import.meta.env.BASE_URL}${featured.figure.src}`}
+                alt={featured.figure.alt}
+                loading="lazy"
+                className="w-full border border-hair bg-white"
+              />
+            </div>
+          )}
+        </button>
+      )}
 
       <div className="grid grid-cols-1 gap-px bg-hair md:grid-cols-12">
         {list.map((p, i) => (

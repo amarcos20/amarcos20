@@ -16,6 +16,9 @@ export interface Project {
   /** What I would do next. */
   next?: string[]
   status?: string
+  /** Shown large above the grid. */
+  featured?: boolean
+  figure?: { src: string; alt: string }
   links: { label: string; href: string }[]
 }
 
@@ -70,33 +73,39 @@ export const projects: Project[] = [
     id: 'amr-esm-probe',
     title: 'amr-esm-probe',
     category: 'AI & Deep Learning',
+    featured: true,
+    status: 'Preprint in preparation',
+    figure: { src: 'projects/amr-esm-probe-main.png', alt: 'AUROC per gene for ESM-2, Evo 2 and a position-only baseline, with confidence intervals' },
     stack: ['ESM-2', 'Evo 2', 'Python', 'WHO catalogue'],
     summary:
-      'Zero-shot probe of what protein and DNA language models know about antibiotic resistance, scored on 403 WHO-graded Mycobacterium tuberculosis variants with controls for position, structure and a prospective set. Runs on a laptop CPU.',
+      'What do protein and DNA language models know about antibiotic resistance? Zero-shot scores of 403 WHO-graded Mycobacterium tuberculosis variants, tested against a position-only baseline. The models separate resistant from susceptible variants, but not credibly better than knowing how constrained the position is.',
     details: [
-      'Scores resistance substitutions with ESM-2 (8M to 650M) by masked marginals and with Evo 2 7B through a hosted API, with no training and no resistance labels.',
-      'Per-gene AUROC with bootstrap intervals: ESM-2 150M reaches 0.88 on gyrA and 0.78 on pncA; 650M lifts rpoB from 0.48 to 0.91 (but with only 6 susceptible variants). Evo 2 7B is in the same range, and its rank correlation with ESM-2 is only 0.27, so the two see different information.',
-      'Controls show that most of the signal is positional constraint: a masked-entropy baseline reaches pooled AUROC 0.79 against 0.81 for the model score, and AlphaFold structure adds nothing beyond entropy. Within the same position the resistant allele is more deleterious in 10 of 13 positions (p = 0.013).',
-      'On 107 variants graded after the 2021 catalogue (prospective), pncA AUROC is 0.73, with specificity 1.00 and sensitivity 0.42.',
+      'Scores resistance substitutions with ESM-2 (8M to 650M) by masked marginals and with Evo 2 7B through a hosted API, with no training and no resistance labels. 403 unique missense variants (358 resistant, 45 susceptible) in pncA, rpoB, gyrA, gyrB and embB from the WHO catalogue, 3rd edition.',
+      'Gene-stratified AUROC, with intervals from a bootstrap over positions: ESM-2 650M 0.88 (0.80-0.94), Evo 2 7B 0.78 (0.67-0.87), position-only baseline 0.83 (0.74-0.90). The paired difference to the baseline is +0.05 (-0.03 to +0.14) for ESM-2 650M and -0.05 (-0.18 to +0.07) for Evo 2 7B: within the uncertainty.',
+      'The one sign of an allele-level signal is within positions that carry both resistant and susceptible variants: the resistant allele is the more deleterious in 11 of 13 positions for ESM-2 650M and 12 of 13 for Evo 2 7B. Twelve of the 13 positions are in pncA.',
+      'On 107 variants graded only after the 2021 catalogue, ESM-2 150M reaches AUROC 0.73 in pncA with specificity 1.00 and sensitivity 0.42 at a threshold fixed on the known variants.',
     ],
     highlights: [
       { k: 'Variants', v: '403 WHO-graded' },
-      { k: 'Models', v: 'ESM-2 x4, Evo 2' },
-      { k: 'Hardware', v: 'laptop CPU' },
+      { k: 'Best AUROC', v: '0.88 (650M)' },
+      { k: 'vs position only', v: 'no credible gain' },
     ],
     why: [
       'Zero-shot, so the probe measures what pretraining learned and nothing can leak from the labels into the model.',
       'Grade 3 (uncertain) is excluded: most of those variants are unobserved, not benign.',
-      'No pooled headline AUROC: genes differ a lot in class balance, so a pooled number mostly reflects which genes are mostly resistant.',
+      'No pooled headline AUROC: genes differ a lot in class balance, so a pooled number mostly reflects which genes are mostly resistant. The summary only counts pairs from the same gene.',
+      'Variants at one position are correlated, so the intervals resample positions, not variants.',
       'Wild-type residues are checked against UniProt; this caught the rpoB legacy numbering (+6).',
     ],
     learned: [
-      'Every positive result needs the control that could explain it away: chemistry (BLOSUM62), position (entropy), structure, and a prospective set.',
-      'The honest finding is a modest allele-level effect on top of positional constraint. It is not a replacement for the catalogue.',
+      'Every positive result needs the control that could explain it away: chemistry (BLOSUM62), position (entropy), structure, and a prospective set. The position control changed the conclusion.',
+      'Counting rows instead of variants inflated two gene counts (the catalogue repeats a variant per drug). Found by re-checking the sample sizes, fixed, and noted in the repository.',
+      'The honest finding is that these scores mostly encode positional constraint. It is not a replacement for the catalogue.',
     ],
     next: [
-      'Evo 2 40B and codon-aware scoring; ESM-2 3B when a GPU is available.',
-      'A larger prospective set across more genes than pncA.',
+      'Evo 2 40B and ESM-2 3B, to see whether the largest models pass the position baseline.',
+      'A conservation baseline that is not a model output, and more genes in the prospective set.',
+      'Preprint (bioRxiv): the draft and the list of open items are in the repository.',
     ],
     links: [
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/amr-esm-probe' },
