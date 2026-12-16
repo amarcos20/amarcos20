@@ -361,6 +361,8 @@ export const projects: Project[] = [
       'Expand the dataset to 500+ examples once v1 passes the evaluation; then preference tuning, local retrieval and per-context adapters.',
     ],
     figures: [
+      { src: 'projects/pocket-gemma-app.png', alt: 'Three screens of the Pocket Gemma app: welcome, chat and model download', caption: 'The app: welcome screen, chat with streaming answers and the model download with progress. Light and dark themes follow the system. It is an illustration of the interface design, in European Portuguese.' },
+      { src: 'projects/pocket-gemma-flow.png', alt: 'Flow from manifest to download, verification, activation and rollback', caption: 'How a new model reaches the phone: manifest, download, size and SHA-256 check, atomic activation, and rollback if anything fails. The model never goes inside the APK.' },
       { src: 'projects/pocket-gemma-dataset.png', alt: 'Number of training examples per category in dataset v1', caption: 'Dataset v1: 76 European Portuguese examples in nine categories, the base for the LoRA run and for the fixed evaluation that gates each release.' },
     ],
     links: [

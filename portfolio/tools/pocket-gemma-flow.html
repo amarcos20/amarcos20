@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1600px;height:470px;background:#fff;font-family:"DejaVu Sans",Arial,sans-serif;color:#0F172A;padding:46px 56px}
+h1{font-size:28px;margin-bottom:6px}.s{font-size:17px;color:#475569;margin-bottom:34px}
+.row{display:flex;align-items:stretch;gap:0}
+.st{flex:1;border:2px solid #0F172A;border-radius:14px;padding:18px 16px;position:relative;background:#F8FAFC}
+.st b{display:block;font-size:19px;margin-bottom:8px}.st span{font-size:15px;color:#334155;line-height:1.4}
+.st .n{position:absolute;top:-16px;left:14px;background:#0F766E;color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.ar{width:46px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#0F766E}
+.ok{border-color:#0F766E;background:#ECFDF5}.bad{border-color:#B91C1C;background:#FEF2F2}
+.row2{display:flex;gap:34px;margin-top:46px}
+.box{flex:1;border-left:6px solid #0F766E;padding:6px 18px;font-size:17px;line-height:1.5;color:#334155}.box b{color:#0F172A}
+</style></head><body>
+<h1>How the app receives a new model without reinstalling</h1><div class="s">The APK is thin and does not contain the model: the model comes from a manifest and is only activated after it is verified.</div>
+<div class="row">
+<div class="st"><div class="n">1</div><b>Manifest</b><span>The app reads model-manifest.json: version, URL, size and SHA-256.</span></div><div class="ar">→</div>
+<div class="st"><div class="n">2</div><b>Download</b><span>Fetches the .litertlm with progress, into a temporary file.</span></div><div class="ar">→</div>
+<div class="st"><div class="n">3</div><b>Verification</b><span>Checks size and SHA-256 against the manifest. A truncated file is rejected.</span></div><div class="ar">→</div>
+<div class="st ok"><div class="n">4</div><b>Activation</b><span>Atomic swap: the new model becomes active and the previous one is kept.</span></div><div class="ar">→</div>
+<div class="st"><div class="n">5</div><b>Offline</b><span>Runs on the phone without internet; conversations never leave the device.</span></div>
+</div>
+<div class="row2"><div class="st bad" style="flex:1"><b>If something fails</b><span>If the download is truncated or activation fails, the app goes back to the previous model (rollback) and shows the error.</span></div>
+<div class="box"><b>Why:</b> the model is several GB. Inside the APK, every new training run would force a new app release. With the manifest, retraining means publishing one file and updating one line.</div></div>
+</body></html>
