@@ -87,7 +87,16 @@ export default function Projects() {
             onClick={() => setOpen(p)}
             className={`group relative flex flex-col justify-between bg-obsidian p-7 text-left transition-colors hover:bg-panel md:p-9 ${spans[i % 4]}`}
           >
-            <ProjectVideo name={p.video} title={p.title} className="mb-7 aspect-video w-full border border-hair bg-panel object-cover" />
+            {!p.video && p.figures?.[0] ? (
+              <img
+                src={`${import.meta.env.BASE_URL}${p.figures[0].src}`}
+                alt={p.figures[0].alt}
+                loading="lazy"
+                className="mb-7 aspect-video w-full border border-hair bg-white object-contain"
+              />
+            ) : (
+              <ProjectVideo name={p.video} title={p.title} className="mb-7 aspect-video w-full border border-hair bg-panel object-cover" />
+            )}
             <div>
               <div className="mb-6 flex items-center justify-between">
                 <span className="label text-accent">{p.category}{p.status ? ` · ${p.status}` : ''}</span>

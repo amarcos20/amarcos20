@@ -19,6 +19,10 @@ export interface Project {
   /** Shown large above the grid. */
   featured?: boolean
   figure?: { src: string; alt: string }
+  /** Result charts shown in the drawer, each with a one-line reading of what it shows. */
+  figures?: { src: string; alt: string; caption: string }[]
+  /** Still being developed: its 'next' list is shown as Next. Closed projects show it as 'Left out of scope'. */
+  ongoing?: boolean
   links: { label: string; href: string }[]
 }
 
@@ -63,6 +67,10 @@ export const projects: Project[] = [
       'A larger, less curated variant set to test whether the complementarity holds outside balanced classes.',
       'Non-coding variants, where AlphaGenome is the only informative source.',
     ],
+    figures: [
+      { src: 'projects/var2fold-roc.png', alt: 'ROC curves of AlphaMissense, AlphaFold pLDDT and AlphaGenome scores on 300 ClinVar variants', caption: 'How well each evidence source separates 150 pathogenic from 150 benign missense variants. AlphaMissense (0.95) is the best classifier; pLDDT (0.82) is the structural signal; AlphaGenome splicing (0.67) adds a different kind of evidence. The gnomAD curve is circular, because ClinVar uses frequency.' },
+      { src: 'projects/var2fold-tp53.png', alt: 'pLDDT profile along TP53 with ClinVar missense variants', caption: 'Structure confidence along TP53: the pathogenic hotspots sit in the DNA-binding domain, where the AlphaFold model is most confident (pLDDT above 94).' },
+    ],
     links: [
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/var2fold' },
       { label: 'Live demo', href: 'https://amarcos20.github.io/var2fold/' },
@@ -74,7 +82,7 @@ export const projects: Project[] = [
     title: 'amr-esm-probe',
     category: 'AI & Deep Learning',
     featured: true,
-    status: 'Preprint in preparation',
+    status: 'Complete',
     figure: { src: 'projects/amr-esm-probe-main.png', alt: 'AUROC per gene for ESM-2, Evo 2 and a position-only baseline, with confidence intervals' },
     stack: ['ESM-2', 'Evo 2', 'Python', 'WHO catalogue'],
     summary:
@@ -103,9 +111,9 @@ export const projects: Project[] = [
       'The honest finding is that these scores mostly encode positional constraint. It is not a replacement for the catalogue.',
     ],
     next: [
-      'Evo 2 40B and ESM-2 3B, to see whether the largest models pass the position baseline.',
-      'A conservation baseline that is not a model output, and more genes in the prospective set.',
-      'Preprint (bioRxiv): the draft and the list of open items are in the repository.',
+      'ESM-2 3B and ESM-C need a GPU and were left out; Evo 2 40B was run and is no better than the 7B.',
+      'The prospective set has few non-pncA variants, so the within-position effect is only shown in pncA.',
+      'A manuscript draft and its list of open decisions are in the repository.',
     ],
     links: [
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/amr-esm-probe' },
@@ -116,35 +124,40 @@ export const projects: Project[] = [
     id: 'spatial-crc',
     title: 'Spatial Transcriptomics of Metastatic Colorectal Cancer',
     category: 'Genomics & Pipelines',
-    stack: ['Scanpy', 'Squidpy', 'cell2location', 'Visium'],
-    status: 'In progress',
+    stack: ['Scanpy', 'Squidpy', 'Visium', 'Python'],
+    status: 'Complete',
     summary:
-      'Replication and extension of a 2026 Cancer Cell Visium study (37 FFPE samples, about 14 GB): do myCAF and SPP1+ macrophages form a barrier that excludes CD8+ T cells at the tumour border?',
+      'A CPU-only exploratory atlas of a 2026 Cancer Cell Visium study (37 FFPE samples): at the tumour border of liver metastases, myCAF and SPP1+ macrophage programmes peak just outside macrometastases and the cytotoxic T-cell programme stays further out, while micrometastases show the opposite pattern.',
     details: [
       'Reads the Space Ranger matrices directly (GEO ships no .h5) and infers the tissue of origin of each sample from marker panels: it matches the authors\' annotation in 36 of 37 samples.',
-      'Builds a harmonised 22-cell-type scRNA-seq reference from a colorectal atlas and a normal-liver atlas, and trains cell2location signatures with the atlas as batch.',
-      'cell2location has run on three liver samples on a local 8 GB GPU, with a QC against the pathologist annotation and marker signatures (tumour-cell fraction 0.61-0.73 inside the tumour against 0.02-0.14 outside, but agreement with tumour markers drops to 0.52 in one sample).',
-      'A first barrier test (mixed model on 13 foci from two samples, only two of them micrometastases) is inconclusive and is reported as such. Next: the remaining samples, proximity to the tumour border (paper Fig. 6) and a larger barrier test.',
+      'Scores seven marker programmes per spot (tumour, myCAF, SPP1+ macrophages, macrophages, cytotoxic T/NK, T cells, hepatocytes) and checks each against the pathologist\'s regions before using it.',
+      'Measures the distance of every spot to the tumour border in hexagonal-grid layers. Across 20 samples with macrometastases and 13 with micrometastases, myCAF (+1.3 SD) and SPP1+ (+1.0) peak in the first layer outside a macrometastasis and cytotoxic T cells only 2-3 layers further out.',
+      'Within the 1-3 layer ring, myCAF and cytotoxic T scores correlate negatively around macrometastases (median partial rho -0.13, p = 8e-5, n = 20) and positively around micrometastases (+0.18, p = 0.006, n = 13). It matches the paper\'s Fig. 6 qualitatively and does not prove a functional barrier.',
     ],
     highlights: [
       { k: 'Samples', v: '37 Visium' },
       { k: 'Tissue ID', v: '36 / 37 match' },
-      { k: 'Deconvolved', v: '3 samples' },
+      { k: 'Runs on', v: 'laptop CPU, ~5 min' },
     ],
     why: [
-      'Validate reading and QC with cheap marker-based tissue calls before spending GPU time on deconvolution.',
-      'Spot-level deconvolution answers a question that a single gene cannot: which cell types coexist in a 55 um spot.',
+      'Validate reading and QC with cheap marker-based tissue calls before interpreting anything.',
+      'Marker programmes instead of deconvolution: a first version used cell2location on a GPU, covered 3 samples and was removed. The question is answered at the resolution the marker scores give, for all 37 samples.',
       'The statistical unit is the sample, not the spot: neighbouring spots are autocorrelated and would inflate significance.',
-      'Two conda environments: cell2location brings its own dependencies, and the 12 GB, no-GPU laptop does the downstream analysis while Colab trains.',
+      'Each score is validated against the pathologist\'s regions first, so the border profile rests on scores that measure what they say.',
     ],
     learned: [
-      'Memory shapes the code: an 8 GB dense matrix does not fit, so the reference is read in blocks and made sparse immediately.',
-      'Fractions of a spot sum to 1, so more myCAF in a ring means less CD8 by construction; the barrier test uses CD8 inside the tumour and cells per spot as a control.',
-      'Replication starts by reading the method sceptically: the paper uses metaprograms, and testing the barrier with deconvolution is a different question.',
+      'Check what is inside a file: the first scores ran on raw counts because the h5ad stores counts in X, and the maps showed absurd scales. The script now asserts it.',
+      'A marker score is a programme, not a cell count; "cytotoxic T / NK" is not the number of CD8+ cells, and an association is not an exclusion barrier.',
+      'Fractions of a spot sum to 1, so a ratio between cell types can mislead; scores with control genes avoid that.',
     ],
     next: [
-      'Map the remaining liver samples with macro and micro metastases, then run the proximity analysis and compare with the paper.',
-      'Test sensitivity to cell2location hyperparameters and add a spatial permutation null.',
+      'Deconvolution with a scRNA-seq reference would estimate composition better but needs a GPU; it was removed on purpose.',
+      'Micrometastases are 6-54 spots per sample, so their profiles have wide intervals; there is no spatial permutation null.',
+    ],
+    figures: [
+      { src: 'projects/spatial-border-profile.png', alt: 'Marker programme profiles across the tumour border in macro and micrometastases', caption: 'Mean score per layer of spots from the tumour border, with bootstrap intervals over samples. In macrometastases the myCAF and SPP1+ programmes rise just outside the tumour and the cytotoxic T programme peaks further out.' },
+      { src: 'projects/spatial-showcase.png', alt: 'H&E, annotated tumour and three marker maps of liver metastasis M-ST-12', caption: 'One sample (M-ST-12): H&E, tumour annotated by the pathologist, and the myCAF, SPP1+ macrophage and cytotoxic T maps.' },
+      { src: 'projects/spatial-validation.png', alt: 'Heatmap of marker scores in each pathologist-annotated region', caption: 'Validation: each marker programme against the regions the pathologist annotated. Tumour is high in tumour regions, T cells and myCAF in micrometastasis stroma, hepatocytes in the liver lobule.' },
     ],
     links: [
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/spatial-transcriptomics' },
@@ -155,33 +168,39 @@ export const projects: Project[] = [
     id: 'viralannotbench',
     title: 'ViralAnnotBench',
     category: 'AI & Deep Learning',
-    stack: ['ESM-2', 'DIAMOND', 'HMMER', 'PHROG'],
-    status: 'In progress',
+    stack: ['ESM-2', 'DIAMOND', 'scikit-learn', 'PHROG'],
+    status: 'Complete',
     summary:
-      'An independent benchmark of phage protein annotation (PHROG categories) that compares homology, structure and protein language models on identity-stratified splits, CPU cost and pretraining contamination.',
+      'An evidence-based study of phage protein annotation (PHROG categories): where does a protein language model add something to homology, and at what cost? Homology answers half of the proteins; a linear probe on small ESM-2 embeddings covers the rest, and the combination beats either.',
     details: [
-      'Phase 1 (feasibility) is done: a 1,000-protein PHROG sample with the whole cluster removed from the reference, ESM-2 8M, 35M and 150M embeddings cached, and CPU timing.',
-      'ESM-2 on CPU (16 threads, 12 GB): 18, 6.2 and 1.9 proteins per second for 8M, 35M and 150M, which extrapolates to about 45 minutes, 2.2 h and 7.2 h for 50,000 proteins.',
-      'DIAMOND best hit with the cluster removed annotates 482 of 1,000 proteins and gets 83.8% of those right (40.4% overall). A language model has to show value on the proteins DIAMOND leaves unannotated.',
+      'A 1,000-protein PHROG sample with each protein\'s whole cluster removed from the reference, so homology cannot win by memory.',
+      'DIAMOND best hit annotates 482 of 1,000 proteins and gets 83.8% of those right (0.40 overall, macro F1 0.44).',
+      'A linear probe on cached ESM-2 embeddings gets 0.47 (8M), 0.53 (35M) and 0.55 (150M) overall, and 0.39 to 0.46 on the 518 proteins DIAMOND leaves unannotated, against 0.26 for always predicting the majority class.',
+      'DIAMOND where it answers and the 150M probe elsewhere reaches 0.64 accuracy and macro F1 0.57. On 16 CPU threads, 50,000 proteins take about 0.7 h (8M), 2.2 h (35M) or 7.2 h (150M), so the cost grows much faster than the gain.',
+      'Read against Pharokka, Phold, Flamholz et al., Phynteny and the Evo 2 training data: language models complement homology, and structure and genomic context add more than scale.',
     ],
     highlights: [
       { k: 'Sample', v: '1,000 proteins' },
-      { k: 'DIAMOND coverage', v: '0.48' },
-      { k: 'Axes', v: '3' },
+      { k: 'DIAMOND + probe', v: '0.64 accuracy' },
+      { k: 'Runs on', v: 'laptop CPU' },
     ],
     why: [
-      'One shared interface (FASTA to CSV with confidence and runtime) so a method is a wrapper and every metric is computed the same way.',
-      'Whole clusters leave the reference, otherwise homology wins by memory; phase 2 stratifies by identity to show where each method stops working.',
+      'Whole clusters leave the reference, otherwise homology wins by memory.',
       'Coverage and accuracy are reported separately, and an explicit unannotated answer is allowed.',
-      'Three axes: divergence, CPU cost and pretraining contamination. A method should be reasonable on all three.',
+      'A linear probe on cached embeddings measures what the model already knows, with no training of the model and almost no cost.',
+      'A study from the literature plus cheap measurements, instead of a GPU benchmark: the conclusion it supports is stated with its limits.',
     ],
     learned: [
-      'Cost is part of the result: a benchmark that only measures accuracy always favours the biggest model.',
-      'Defining the interface first saves work later.',
+      'Cost is part of the result: a study that only measures accuracy always favours the biggest model.',
+      'Combining is more honest than competing: the useful question is where each method answers well.',
+      'Read a paper by asking "against what?": the 0.85 F1 in Flamholz et al. is against labels derived from HMMs.',
     ],
     next: [
-      'ESM-2 650M and 3B on the GPU machine; PyHMMER, Pharokka and Phold baselines.',
-      'Pre-register splits and metrics before running any neural method; audit contamination against the OpenGenome2 phage subset.',
+      'Not done: identity-stratified splits, Phold and HMM baselines, ESM-2 650M and 3B, and a contamination audit. They need a GPU and weeks.',
+      'The probe\'s cross-validation does not stratify by identity, which may favour it.',
+    ],
+    figures: [
+      { src: 'projects/viralannotbench-summary.png', alt: 'CPU cost, overall accuracy and accuracy on unannotated proteins for DIAMOND and ESM-2 probes', caption: 'Left: CPU time for 50,000 proteins. Middle: overall accuracy, where an unannotated protein counts as wrong. Right: the probe on the 518 proteins that DIAMOND does not annotate.' },
     ],
     links: [
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/viralannotbench' },
@@ -258,6 +277,9 @@ export const projects: Project[] = [
     next: [
       'Compare hidden and training recordings before training, hold out a whole recording site as the test set, and keep an untouched model alongside the retrained one.',
     ],
+    figures: [
+      { src: 'projects/murmur-wa.png', alt: 'Weighted accuracy of the starting MLP, the Challenge winner and the CNN and GRU models', caption: 'Cross-validated weighted accuracy on the same folds. Augmentation is worth about 0.04-0.05 and the MLP to CNN/GRU jump about 0.12; tuning the network added nothing beyond noise. Error bars are the standard deviation across folds.' },
+    ],
     links: [
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-DL-ML2' },
       { label: 'Architecture note (PDF)', href: 'https://github.com/amarcos20/FCUP-DL-ML2/blob/master/ARCHITECTURE.pdf' },
@@ -269,6 +291,7 @@ export const projects: Project[] = [
     category: 'Genomics & Pipelines',
     stack: ['Nextflow', 'wf-16s', 'minimap2', 'Python'],
     status: 'In progress',
+    ongoing: true,
     summary:
       'Full-length 16S analysis of soil samples from 2025 and 2026, from field sampling and library preparation to community ecology, with the sensitivity of every parameter measured instead of assumed.',
     details: [
@@ -305,7 +328,7 @@ export const projects: Project[] = [
     title: 'Gemma no Bolso',
     category: 'AI & Deep Learning',
     stack: ['Gemma 4 E2B', 'LoRA', 'LiteRT-LM', 'Kotlin'],
-    status: 'In progress',
+    status: 'Complete (v1)',
     summary:
       'Local fine-tuning of Gemma 4 E2B for European Portuguese and an Android app that runs it offline, with the model downloaded and verified separately from the app.',
     details: [
@@ -329,8 +352,7 @@ export const projects: Project[] = [
       'Checking size as well as hash catches truncated downloads cheaply, and a failed activation must restore the previous model.',
     ],
     next: [
-      'Expand the dataset to 500+ examples once v1 passes the evaluation; then preference tuning.',
-      'Local retrieval and per-context adapters, which are designed but not built.',
+      'Not built: a dataset beyond the 76 v1 examples, preference tuning, local retrieval and per-context adapters. They are described in the repository as design notes.',
     ],
     links: [
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/pocket-gemma' },
@@ -350,6 +372,9 @@ export const projects: Project[] = [
       'Read QC and trimming with FastQC, NanoPlot and fastp.',
       'Assembly with SPAdes, Unicycler and Flye, followed by polishing with Medaka.',
       'Assembly quality assessed with QUAST and BUSCO; functional annotation with Prokka.',
+    ],
+    figures: [
+      { src: 'projects/assembly-compare.png', alt: 'Contigs, N50 and BUSCO completeness of the Illumina, Nanopore and hybrid assemblies against the reference', caption: 'Illumina alone breaks the genome into 90 contigs; Nanopore alone gives one contig but misses 12% of BUSCO genes; the hybrid assembly gets two contigs, the reference N50 and 100% BUSCO.' },
     ],
     links: [],
   },
@@ -392,6 +417,9 @@ export const projects: Project[] = [
       { k: 'Inhibitors', v: '06 · 35' },
       { k: 'Inhibitor 06 MW', v: '529.6 → 547.6' },
       { k: 'XLogP3', v: '3.84 → 4.43' },
+    ],
+    figures: [
+      { src: 'projects/cadd-docking.png', alt: 'Docking scores of two Abl inhibitors and their modified analogues', caption: 'Docking scores of the two original inhibitors and their analogues. Docking and SwissADME are screening tools and do not show biological activity.' },
     ],
     links: [{ label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-CADD' }],
   },

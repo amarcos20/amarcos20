@@ -26,11 +26,16 @@ Portfolio: [amarcos20.github.io/amarcos20](https://amarcos20.github.io/amarcos20
 
 ## Now
 
-- Replicating a 2026 Cancer Cell Visium study of colorectal cancer metastases
-  in [spatial-transcriptomics](https://github.com/amarcos20/spatial-transcriptomics).
-- Benchmarking protein and DNA language models on antibiotic-resistance
-  variants in [amr-esm-probe](https://github.com/amarcos20/amr-esm-probe), and
-  phage protein annotation in [viralannotbench](https://github.com/amarcos20/viralannotbench).
+- Building an auditable triage of genomic variants, research use only, on top of
+  [var2fold](https://github.com/amarcos20/var2fold).
+- Soil microbiomes from Nanopore 16S reads, with every parameter's sensitivity measured.
+
+Finished studies: a CPU-only exploratory atlas of a 2026 Cancer Cell Visium dataset
+([spatial-transcriptomics](https://github.com/amarcos20/spatial-transcriptomics)),
+protein and DNA language models on antibiotic-resistance variants
+([amr-esm-probe](https://github.com/amarcos20/amr-esm-probe)) and an evidence-based
+study of phage protein annotation
+([viralannotbench](https://github.com/amarcos20/viralannotbench)).
 
 ## Away from the screen
 

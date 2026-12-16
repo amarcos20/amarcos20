@@ -70,9 +70,23 @@ export default function Drawer({ project, onClose }: { project: Project | null; 
               ))}
             </ul>
 
+            {p.figures && (
+              <>
+                <p className="label mb-3">Results at a glance</p>
+                <div className="mb-8 space-y-6">
+                  {p.figures.map((f) => (
+                    <figure key={f.src}>
+                      <img src={`${import.meta.env.BASE_URL}${f.src}`} alt={f.alt} loading="lazy" className="w-full border border-hair bg-white" />
+                      <figcaption className="mt-2 text-xs leading-relaxed text-slate">{f.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </>
+            )}
+
             <Section title="Why it is built this way" items={p.why} />
             <Section title="What I learned" items={p.learned} />
-            <Section title="Next" items={p.next} />
+            <Section title={p.ongoing ? 'Next' : 'Left out of scope'} items={p.next} />
 
             <p className="label mb-3">Tools</p>
             <div className="mb-10 flex flex-wrap gap-2">
