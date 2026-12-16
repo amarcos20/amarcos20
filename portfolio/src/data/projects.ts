@@ -155,8 +155,8 @@ export const projects: Project[] = [
       'Micrometastases are 6-54 spots per sample, so their profiles have wide intervals; there is no spatial permutation null.',
     ],
     figures: [
-      { src: 'projects/spatial-border-profile.png', alt: 'Marker programme profiles across the tumour border in macro and micrometastases', caption: 'Mean score per layer of spots from the tumour border, with bootstrap intervals over samples. In macrometastases the myCAF and SPP1+ programmes rise just outside the tumour and the cytotoxic T programme peaks further out.' },
       { src: 'projects/spatial-showcase.png', alt: 'H&E, annotated tumour and three marker maps of liver metastasis M-ST-12', caption: 'One sample (M-ST-12): H&E, tumour annotated by the pathologist, and the myCAF, SPP1+ macrophage and cytotoxic T maps.' },
+      { src: 'projects/spatial-border-profile.png', alt: 'Marker programme profiles across the tumour border in macro and micrometastases', caption: 'Mean score per layer of spots from the tumour border, with bootstrap intervals over samples. In macrometastases the myCAF and SPP1+ programmes rise just outside the tumour and the cytotoxic T programme peaks further out.' },
       { src: 'projects/spatial-validation.png', alt: 'Heatmap of marker scores in each pathologist-annotated region', caption: 'Validation: each marker programme against the regions the pathologist annotated. Tumour is high in tumour regions, T cells and myCAF in micrometastasis stroma, hepatocytes in the liver lobule.' },
     ],
     links: [
@@ -319,6 +319,9 @@ export const projects: Project[] = [
       'Sequence a mock community to measure classifier bias; correct abundances for 16S copy number.',
     ],
     figures: [
+      { src: 'projects/edna-nmds.png', alt: 'NMDS ordination of the soil libraries, forest and garden', caption: 'A map of similarity: libraries that are close have similar communities. Forest libraries sit together; garden libraries are more spread out. The 2026 libraries (triangles) are shallower, so their position is less certain.' },
+      { src: 'projects/edna-cluster.png', alt: 'Hierarchical clustering and Bray-Curtis heatmap of the libraries', caption: 'The same similarity as a heatmap with a clustering tree: the forest libraries from 2025 form their own block, and the garden libraries group together.' },
+      { src: 'projects/edna-genera.png', alt: 'Bubble chart of the ten most abundant bacterial genera per library', caption: 'Who lives here: the ten most abundant genera in each library. Bradyrhizobium is among the top genera in most libraries, while Massilia and Tumebacillus stand out in some garden libraries.' },
       { src: 'projects/edna-depth.png', alt: 'Reads per library in the 2025 and 2026 soil 16S runs', caption: 'Depth decides what can be tested: the 2025 libraries have thousands of reads, while six of the ten 2026 libraries have under 100, whatever their DNA concentration.' },
       { src: 'projects/edna-phyla.png', alt: 'Phylum composition of the libraries that pass the depth filter', caption: 'Phylum composition of the libraries that pass the depth filter; Pseudomonadota dominates, and Bacillota varies most between libraries.' },
     ],

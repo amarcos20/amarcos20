@@ -123,4 +123,65 @@ for i, (_, v) in enumerate(items):
     ax.text(v, i, f" {v}", va="center", fontsize=9)
 ax.set_xlabel("examples"); ax.set_title(f"Pocket Gemma: the {sum(cnt.values())} European Portuguese examples of dataset v1, by category", fontsize=9)
 fig.tight_layout(); fig.savefig(OUT / "pocket-gemma-dataset.png", bbox_inches="tight"); plt.close(fig)
+
+# ---- eDNA: ordenação (NMDS), clustering de Bray-Curtis e bolhas de géneros (dados reais do projeto)
+import numpy as np
+from matplotlib.patches import Polygon
+from scipy.cluster.hierarchy import dendrogram, linkage
+from scipy.spatial import ConvexHull
+from scipy.spatial.distance import squareform
+
+T = E / "tables"
+meta = pd.read_csv(T / "metadados.tsv", sep="\t").set_index("Barcode")
+HAB = {"Floresta": "Forest", "Jardim": "Garden"}
+HCOL = {"Forest": "#2E7D32", "Garden": "#E08A00"}
+
+nm = pd.read_csv(T / "nmds_vegan.tsv", sep="\t", index_col=0)
+nm["hab"] = nm["Solo"].map(HAB)
+fig, ax = plt.subplots(figsize=(8, 5.2))
+for h, g in nm.groupby("hab"):
+    xy = g[["NMDS1", "NMDS2"]].to_numpy()
+    if len(xy) >= 3:
+        hull = ConvexHull(xy)
+        ax.add_patch(Polygon(xy[hull.vertices], closed=True, facecolor=HCOL[h], alpha=0.13, edgecolor=HCOL[h], lw=1.2, ls="--"))
+    for (_, r), (x, y) in zip(g.iterrows(), xy):
+        ax.scatter(x, y, s=330 if r.Ano == 2025 else 230, marker="o" if r.Ano == 2025 else "^", color=HCOL[h], edgecolor="white", lw=1.5, zorder=3)
+        ax.annotate(r.Biblioteca.replace(" · ", "\n"), (x, y), textcoords="offset points", xytext=(0, 14), ha="center", fontsize=7, color="#333")
+ax.scatter([], [], marker="o", color="#888", s=80, label="2025"); ax.scatter([], [], marker="^", color="#888", s=80, label="2026")
+for h in HCOL:
+    ax.scatter([], [], marker="s", color=HCOL[h], s=80, label=h)
+ax.legend(frameon=False, loc="best", fontsize=9, ncol=2)
+ax.set_xlabel("NMDS 1"); ax.set_ylabel("NMDS 2"); ax.set_xticks([]); ax.set_yticks([])
+ax.set_title("Which soils are alike? Libraries placed by community similarity (Bray-Curtis NMDS)", fontsize=10)
+fig.tight_layout(); fig.savefig(OUT / "edna-nmds.png", bbox_inches="tight"); plt.close(fig)
+
+D = pd.read_csv(T / "bray.tsv", sep="\t", index_col=0)
+Z = linkage(squareform(D.to_numpy(), checks=False), "average")
+fig = plt.figure(figsize=(7.6, 6.2))
+axd = fig.add_axes([0.05, 0.28, 0.17, 0.62]); dn = dendrogram(Z, orientation="left", no_labels=True, ax=axd, color_threshold=0, above_threshold_color="#555")
+axd.axis("off")
+order = dn["leaves"][::-1]
+Dm = D.to_numpy()[np.ix_(order, order)]
+axh = fig.add_axes([0.24, 0.28, 0.62, 0.62]); im = axh.imshow(Dm, cmap="YlGnBu_r", vmin=0, vmax=D.to_numpy().max())
+names = [D.index[i] for i in order]
+axh.set_xticks(range(len(names)), [f"{meta.loc[n, 'Solo'] and HAB[meta.loc[n, 'Solo']]} {n[-4:]}" for n in names], rotation=60, ha="right", fontsize=7)
+axh.set_yticks([])
+axb = fig.add_axes([0.87, 0.28, 0.03, 0.62]); axb.imshow([[0 if HAB[meta.loc[n, "Solo"]] == "Forest" else 1] for n in names], cmap=matplotlib.colors.ListedColormap([HCOL["Forest"], HCOL["Garden"]]), aspect="auto"); axb.axis("off")
+cb = fig.colorbar(im, cax=fig.add_axes([0.24, 0.1, 0.62, 0.025]), orientation="horizontal"); cb.set_label("Bray-Curtis dissimilarity (dark = similar)", fontsize=8)
+fig.suptitle("Clustering of the libraries by community composition\n(side bar: green = forest soil, orange = garden soil)", fontsize=10, y=0.97)
+fig.savefig(OUT / "edna-cluster.png", bbox_inches="tight"); plt.close(fig)
+
+g = pd.read_csv(T / "composicao_genero.tsv", sep="\t", index_col=0)
+g = g.drop(index=[i for i in g.index if i.lower().startswith(("outros", "other"))])
+g = g.loc[g.sum(axis=1).sort_values(ascending=False).index[:10]]
+fig, ax = plt.subplots(figsize=(8.6, 4.6))
+cols = list(g.columns)
+for j, c in enumerate(cols):
+    for i, gen in enumerate(g.index):
+        ax.scatter(j, i, s=g.loc[gen, c] * 60, color=HCOL[HAB[meta.loc[c, "Solo"]]], alpha=0.75, edgecolor="white", lw=0.8)
+ax.set_xticks(range(len(cols)), [c.replace("barcode", "bc").replace("_", "\n") for c in cols], fontsize=7)
+ax.set_yticks(range(len(g.index)), list(g.index), fontsize=8, style="italic"); ax.invert_yaxis()
+ax.set_xlim(-0.6, len(cols) - 0.4); ax.grid(alpha=0.2)
+ax.set_title("Who lives here? The ten most abundant genera (bubble = relative abundance; green forest, orange garden)", fontsize=9)
+fig.tight_layout(); fig.savefig(OUT / "edna-genera.png", bbox_inches="tight"); plt.close(fig)
 print(sorted(p.name for p in OUT.iterdir()))
