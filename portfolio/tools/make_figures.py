@@ -24,7 +24,9 @@ for src, dst in {
     "spatial-transcriptomics/results/en/fig_border_profile.png": "spatial-border-profile.png",
     "spatial-transcriptomics/results/en/fig_showcase_M-ST-12.png": "spatial-showcase.png",
     "spatial-transcriptomics/results/en/fig_markers_validation.png": "spatial-validation.png",
-    "foundational-models/viralannotbench/results/en/fig_phase1_summary.png": "viralannotbench-summary.png",
+    "foundational-models/viralannotbench/results/en/fig_map_categories.png": "viralannotbench-map.png",
+    "foundational-models/viralannotbench/results/en/fig_map_homology.png": "viralannotbench-homology.png",
+    "foundational-models/viralannotbench/results/en/fig_confusion.png": "viralannotbench-confusion.png",
 }.items():
     shutil.copy(B / src, OUT / dst)
 

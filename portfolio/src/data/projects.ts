@@ -200,7 +200,9 @@ export const projects: Project[] = [
       'The probe\'s cross-validation does not stratify by identity, which may favour it.',
     ],
     figures: [
-      { src: 'projects/viralannotbench-summary.png', alt: 'CPU cost, overall accuracy and accuracy on unannotated proteins for DIAMOND and ESM-2 probes', caption: 'Left: CPU time for 50,000 proteins. Middle: overall accuracy, where an unannotated protein counts as wrong. Right: the probe on the 518 proteins that DIAMOND does not annotate.' },
+      { src: 'projects/viralannotbench-map.png', alt: 't-SNE map of 1,000 phage proteins coloured by PHROG category', caption: 'The phage protein universe: each dot is a protein (one per family), placed by what ESM-2 150M thinks of it. Tails form a clear island and morons a group of their own; most other categories overlap, which is why a linear probe tops out around 0.55.' },
+      { src: 'projects/viralannotbench-homology.png', alt: 'The same map coloured by whether DIAMOND found a hit and was right', caption: 'The same map, coloured by outcome. Green: DIAMOND is right. Red: it is wrong. Blue and grey: no homology hit, with the probe right or wrong. Homology fails across the whole map, and the probe recovers about half of the proteins it leaves out.' },
+      { src: 'projects/viralannotbench-confusion.png', alt: 'Confusion matrix of the combined DIAMOND and probe predictions', caption: 'What the combination (DIAMOND where it answers, probe elsewhere) gets right and confuses. Tails, DNA/RNA metabolism and lysis are recognised best; morons and integration proteins are the hardest.' },
     ],
     links: [
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/viralannotbench' },
