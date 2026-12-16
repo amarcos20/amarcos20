@@ -91,7 +91,7 @@ export default function Projects() {
               <img
                 src={`${import.meta.env.BASE_URL}${p.figures[0].src}`}
                 alt={p.figures[0].alt}
-                loading="lazy"
+                decoding="async"
                 className="mb-7 aspect-video w-full border border-hair bg-white object-contain"
               />
             ) : (

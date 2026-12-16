@@ -81,4 +81,46 @@ ax.set_title("Heart murmur detection: the gain came from data and the decision r
 fig.tight_layout()
 fig.savefig(OUT / "murmur-wa.png", bbox_inches="tight")
 plt.close(fig)
+
+# ---- eDNA 16S: profundidade por biblioteca e composição por filo
+E = B / "eDna_SGM/eDna_SGM/results/python"
+q = pd.read_csv(E / "fastq_qc.tsv", sep="\t")
+q = q[q.amostra.str.match(r"barcode(0[1-9]|10)_20")].sort_values("amostra")
+fig, ax = plt.subplots(figsize=(8, 4))
+colr = ["#8A9BA8" if "2025" in a else "#00A878" for a in q.amostra]
+ax.barh(range(len(q)), q.n_reads, color=colr)
+ax.set_xscale("log"); ax.set_yticks(range(len(q)), [a.replace("barcode", "bc") for a in q.amostra], fontsize=7)
+ax.axvline(100, color="#C0392B", ls="--", lw=1); ax.text(100, len(q) - 0.4, " 100 reads", color="#C0392B", fontsize=8, va="top")
+ax.set_xlabel("reads per library (log scale)")
+ax.set_title("Soil 16S libraries: 2025 (grey) is deep, 6 of the 10 libraries in 2026 (green) have under 100 reads", fontsize=9)
+fig.tight_layout(); fig.savefig(OUT / "edna-depth.png", bbox_inches="tight"); plt.close(fig)
+
+f = pd.read_csv(E / "tables/composicao_filo.tsv", sep="\t", index_col=0)
+top = f.mean(axis=1).sort_values(ascending=False).index[:7]
+f = pd.concat([f.loc[top], f.drop(top).sum().rename("Other")], axis=1).T if False else pd.concat([f.loc[top], pd.DataFrame(f.drop(top).sum()).T.rename(index={0: "Other"})])
+fig, ax = plt.subplots(figsize=(8.5, 4))
+bottom = pd.Series(0.0, index=f.columns)
+cm = plt.get_cmap("tab10")
+for i, ph in enumerate(f.index):
+    ax.bar(range(f.shape[1]), f.loc[ph], bottom=bottom, color=cm(i) if ph != "Other" else "#CCCCCC", label=ph, width=0.85)
+    bottom += f.loc[ph]
+ax.set_xticks(range(f.shape[1]), [c.replace("barcode", "bc").replace("_", "\n") for c in f.columns], fontsize=7)
+ax.set_ylabel("relative abundance (%)"); ax.set_ylim(0, 100)
+ax.legend(frameon=False, bbox_to_anchor=(1.01, 1), loc="upper left", fontsize=8)
+ax.set_title("Phylum composition of the libraries that pass the depth filter", fontsize=10)
+fig.tight_layout(); fig.savefig(OUT / "edna-phyla.png", bbox_inches="tight"); plt.close(fig)
+
+# ---- Gemma no Bolso: composição do dataset v1 por categoria
+import json
+from collections import Counter
+cnt = Counter(json.loads(l)["categoria"] for l in open(B / "pocket-gemma/data/dataset_v1.jsonl"))
+en = {"explicacoes": "explanations", "resumos": "summaries", "tarefas": "task lists", "codigo": "code", "json": "JSON output",
+      "estudo": "study help", "reescrita": "rewriting", "limites": "stating limits", "conversa": "conversation"}
+items = sorted(cnt.items(), key=lambda kv: kv[1])
+fig, ax = plt.subplots(figsize=(6.5, 3.8))
+ax.barh([en[k] for k, _ in items], [v for _, v in items], color="#00A878")
+for i, (_, v) in enumerate(items):
+    ax.text(v, i, f" {v}", va="center", fontsize=9)
+ax.set_xlabel("examples"); ax.set_title(f"Gemma no Bolso: the {sum(cnt.values())} European Portuguese examples of dataset v1, by category", fontsize=9)
+fig.tight_layout(); fig.savefig(OUT / "pocket-gemma-dataset.png", bbox_inches="tight"); plt.close(fig)
 print(sorted(p.name for p in OUT.iterdir()))

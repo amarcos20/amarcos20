@@ -318,6 +318,10 @@ export const projects: Project[] = [
       'Verify the hand-written permutation tests against vegan in R on the same data.',
       'Sequence a mock community to measure classifier bias; correct abundances for 16S copy number.',
     ],
+    figures: [
+      { src: 'projects/edna-depth.png', alt: 'Reads per library in the 2025 and 2026 soil 16S runs', caption: 'Depth decides what can be tested: the 2025 libraries have thousands of reads, while six of the ten 2026 libraries have under 100, whatever their DNA concentration.' },
+      { src: 'projects/edna-phyla.png', alt: 'Phylum composition of the libraries that pass the depth filter', caption: 'Phylum composition of the libraries that pass the depth filter; Pseudomonadota dominates, and Bacillota varies most between libraries.' },
+    ],
     links: [
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-BIOINF-EDNA-16S' },
       { label: 'Architecture note (PDF)', href: 'https://github.com/amarcos20/FCUP-BIOINF-EDNA-16S/blob/master/ARCHITECTURE.pdf' },
@@ -328,7 +332,8 @@ export const projects: Project[] = [
     title: 'Gemma no Bolso',
     category: 'AI & Deep Learning',
     stack: ['Gemma 4 E2B', 'LoRA', 'LiteRT-LM', 'Kotlin'],
-    status: 'Complete (v1)',
+    status: 'In progress',
+    ongoing: true,
     summary:
       'Local fine-tuning of Gemma 4 E2B for European Portuguese and an Android app that runs it offline, with the model downloaded and verified separately from the app.',
     details: [
@@ -352,7 +357,11 @@ export const projects: Project[] = [
       'Checking size as well as hash catches truncated downloads cheaply, and a failed activation must restore the previous model.',
     ],
     next: [
-      'Not built: a dataset beyond the 76 v1 examples, preference tuning, local retrieval and per-context adapters. They are described in the repository as design notes.',
+      'Publish the fine-tuned v1 model (the manifest still points to the base model) and record the first personal evaluation.',
+      'Expand the dataset to 500+ examples once v1 passes the evaluation; then preference tuning, local retrieval and per-context adapters.',
+    ],
+    figures: [
+      { src: 'projects/pocket-gemma-dataset.png', alt: 'Number of training examples per category in dataset v1', caption: 'Dataset v1: 76 European Portuguese examples in nine categories, the base for the LoRA run and for the fixed evaluation that gates each release.' },
     ],
     links: [
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/pocket-gemma' },

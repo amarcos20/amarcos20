@@ -45,9 +45,9 @@ export default function Drawer({ project, onClose }: { project: Project | null; 
             </div>
             {p.figure ? (
               <img src={`${import.meta.env.BASE_URL}${p.figure.src}`} alt={p.figure.alt} className="mb-8 w-full border border-hair bg-white" />
-            ) : (
+            ) : p.video || !p.figures ? (
               <ProjectVideo key={p.id} name={p.video} title={p.title} controls className="mb-8 aspect-video w-full border border-hair bg-panel" />
-            )}
+            ) : null}
             <h3 className="mb-6 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">{p.title}</h3>
             {p.status && <p className="mono mb-4 text-xs text-accent">{p.status}</p>}
             <p className="mb-8 leading-relaxed text-paper/90">{p.summary}</p>
@@ -70,7 +70,7 @@ export default function Drawer({ project, onClose }: { project: Project | null; 
               ))}
             </ul>
 
-            {p.figures && (
+            {p.figures && p.figures.length > 0 && (
               <>
                 <p className="label mb-3">Results at a glance</p>
                 <div className="mb-8 space-y-6">
