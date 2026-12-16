@@ -329,7 +329,7 @@ export const projects: Project[] = [
   },
   {
     id: 'pocket-gemma',
-    title: 'Gemma no Bolso',
+    title: 'Pocket Gemma',
     category: 'AI & Deep Learning',
     stack: ['Gemma 4 E2B', 'LoRA', 'LiteRT-LM', 'Kotlin'],
     status: 'In progress',

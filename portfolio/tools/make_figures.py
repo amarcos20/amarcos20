@@ -121,6 +121,6 @@ fig, ax = plt.subplots(figsize=(6.5, 3.8))
 ax.barh([en[k] for k, _ in items], [v for _, v in items], color="#00A878")
 for i, (_, v) in enumerate(items):
     ax.text(v, i, f" {v}", va="center", fontsize=9)
-ax.set_xlabel("examples"); ax.set_title(f"Gemma no Bolso: the {sum(cnt.values())} European Portuguese examples of dataset v1, by category", fontsize=9)
+ax.set_xlabel("examples"); ax.set_title(f"Pocket Gemma: the {sum(cnt.values())} European Portuguese examples of dataset v1, by category", fontsize=9)
 fig.tight_layout(); fig.savefig(OUT / "pocket-gemma-dataset.png", bbox_inches="tight"); plt.close(fig)
 print(sorted(p.name for p in OUT.iterdir()))
