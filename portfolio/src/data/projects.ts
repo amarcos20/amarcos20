@@ -116,7 +116,7 @@ export const projects: Project[] = [
       'A manuscript draft and its list of open decisions are in the repository.',
     ],
     links: [
-      { label: 'Read the preprint', href: 'https://amarcos20.github.io/amr-esm-probe/' },
+      { label: 'Read the manuscript (draft)', href: 'https://amarcos20.github.io/amr-esm-probe/' },
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/amr-esm-probe' },
       { label: 'Architecture note (PDF)', href: 'https://github.com/amarcos20/amr-esm-probe/blob/main/ARCHITECTURE.pdf' },
     ],
