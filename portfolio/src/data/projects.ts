@@ -116,6 +116,7 @@ export const projects: Project[] = [
       'A manuscript draft and its list of open decisions are in the repository.',
     ],
     links: [
+      { label: 'Read the preprint', href: 'https://amarcos20.github.io/amr-esm-probe/' },
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/amr-esm-probe' },
       { label: 'Architecture note (PDF)', href: 'https://github.com/amarcos20/amr-esm-probe/blob/main/ARCHITECTURE.pdf' },
     ],
@@ -328,6 +329,7 @@ export const projects: Project[] = [
       { src: 'projects/edna-phyla.png', alt: 'Phylum composition of the libraries that pass the depth filter', caption: 'Phylum composition of the libraries that pass the depth filter; Pseudomonadota dominates, and Bacillota varies most between libraries.' },
     ],
     links: [
+      { label: 'Read the article (in Portuguese)', href: 'https://amarcos20.github.io/FCUP-BIOINF-EDNA-16S/' },
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-BIOINF-EDNA-16S' },
       { label: 'Architecture note (PDF)', href: 'https://github.com/amarcos20/FCUP-BIOINF-EDNA-16S/blob/master/ARCHITECTURE.pdf' },
     ],
@@ -437,7 +439,43 @@ export const projects: Project[] = [
     figures: [
       { src: 'projects/cadd-docking.png', alt: 'Docking scores of two Abl inhibitors and their modified analogues', caption: 'Docking scores of the two original inhibitors and their analogues. Docking and SwissADME are screening tools and do not show biological activity.' },
     ],
-    links: [{ label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-CADD' }],
+    links: [
+      { label: 'Slides and report (in Portuguese)', href: 'https://amarcos20.github.io/FCUP-CADD/' },
+      { label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-CADD' },
+    ],
+  },
+  {
+    id: 'alphafold',
+    title: 'AlphaFold: Protein Structure Prediction',
+    category: 'AI & Deep Learning',
+    stack: ['AlphaFold 3', 'ColabFold', 'AlphaFold Server'],
+    summary:
+      'Report and presentation on how AlphaFold works, with structure predictions run in ColabFold and AlphaFold Server.',
+    details: [
+      'Predictions for haemoglobin, ubiquitin and the barnase-barstar complex.',
+      'Group project at FCUP/FFUP (Omics course), with Pedro Afonso and Artur Anselmo.',
+    ],
+    links: [
+      { label: 'Slides and report (in Portuguese)', href: 'https://amarcos20.github.io/FFUP-OMICS-ALPHAFOLD/' },
+      { label: 'GitHub repository', href: 'https://github.com/amarcos20/FFUP-OMICS-ALPHAFOLD' },
+    ],
+  },
+  {
+    id: 'epidemiology',
+    title: 'Caffeine and Parkinson\u2019s Disease: Study Protocol',
+    category: 'Data & Systems',
+    stack: ['Epidemiology', 'Study design', 'GitHub Pages'],
+    summary:
+      'Protocol for a multicentre case-control study on habitual caffeine intake and the risk of Parkinson\u2019s disease in mainland Portugal.',
+    details: [
+      'Cases and controls matched 1:3 by sex and age, recruited in 12 Local Health Units.',
+      'Planned sample of 827 cases and 2,481 controls, analysed with conditional logistic regression.',
+      'This is a protocol: no data were collected. Group project at FCUP/ICBAS (Epidemiology course).',
+    ],
+    links: [
+      { label: 'Read the protocol (in Portuguese)', href: 'https://amarcos20.github.io/FCUP-EPIDEMIOLOGY/' },
+      { label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-EPIDEMIOLOGY' },
+    ],
   },
   {
     id: 'myc',
