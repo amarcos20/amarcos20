@@ -69,27 +69,7 @@ fig.tight_layout()
 fig.savefig(OUT / "cadd-docking.png", bbox_inches="tight")
 plt.close(fig)
 
-# ---- sopros cardíacos: WA em validação cruzada (valores do README do projeto)
-rows = [("Bi-GRU (4 seeds)", 0.767, 0.043, "#00A878"), ("CNN 2D (4 seeds)", 0.763, 0.032, "#1F77B4"),
-        ("HearHeart, Challenge winner\n(re-implemented)", 0.750, 0.030, "#8A9BA8"),
-        ("Bi-GRU without augmentation", 0.731, None, "#9FC8B0"), ("CNN without augmentation", 0.712, None, "#9FB7C8"),
-        ("Starting MLP", 0.648, 0.026, "#8A9BA8")][::-1]
-fig, ax = plt.subplots(figsize=(6.8, 4.9))
-for i, (n, v, e, c) in enumerate(rows):
-    ax.barh(i, v - 0.5, left=0.5, color=c, xerr=e, capsize=3, ecolor="#333")
-    ax.text(0.505, i, f"{v:.3f}", va="center", fontsize=11, color="white" if e else "#222", fontweight="bold")
-ax.set_yticks(range(len(rows)), [r[0] for r in rows], fontsize=10.5)
-ax.set_xlim(0.5, 0.83)
-ax.set_xlabel("weighted accuracy, 5-fold CV\n(0.50 = always predicting Present)", fontsize=10.5)
-fig.tight_layout()
-fig.savefig(OUT / "murmur-wa.png", bbox_inches="tight")
-plt.close(fig)
-
-# ---- eDNA 16S: figuras do artigo (v13), copiadas do repositório para o site mostrar as mesmas
-E = B / "eDna_SGM/eDna_SGM/results/python/figures/artigo_v9/en"
-for src, dst in {"fig3.png": "edna-nmds.png", "fig4.png": "edna-phyla.png", "fig5.png": "edna-genera.png", "fig6.png": "edna-parameters.png"}.items():
-    shutil.copy(E / src, OUT / dst)
-
+# Os gráficos do solo (edna-*) e murmur-wa.png são desenhados por make_site_charts.py.
 # As figuras amr-* e murmur-confusion/augmentation vêm de amr-esm-probe/figures (fig5_main, m5, m6)
 # e de FCUP-DL-ML2/results/final_experiments.
 

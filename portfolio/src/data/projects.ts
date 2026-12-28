@@ -112,10 +112,10 @@ export const projects: Project[] = [
       'More independent samples per soil, to confirm the difference.',
     ],
     figures: [
-      { src: 'projects/edna-nmds.png', alt: 'NMDS ordination of the ten soil libraries, forest and garden, 2025 and 2026', caption: 'A map of similarity: libraries that are close have similar communities. Forest (green) stays together; garden (orange) is separate and more spread out. Circles are 2025, triangles 2026.' },
-      { src: 'projects/edna-parameters.png', alt: 'Effect of identity threshold, trimming, database and classifier on the 2025 soil libraries', caption: 'What each parameter changes. Top: a stricter identity threshold classifies fewer reads and favours Pseudomonadota. Bottom: the separation between soils (R2) barely moves.' },
-      { src: 'projects/edna-genera.png', alt: 'Heatmap of the 12 most abundant genera in each soil library', caption: 'The 12 most abundant genera, in % of each library. On average Bradyrhizobium leads in the forest and Massilia in the garden. The asterisk marks 2026.' },
-      { src: 'projects/edna-phyla.png', alt: 'Phylum composition of the ten soil libraries', caption: 'Composition by phylum: Pseudomonadota dominates every library (47-75%).' },
+      { src: 'projects/edna-nmds.png', alt: 'Map of the ten soil libraries by similarity: the forest libraries form a tight group, the garden libraries a separate and wider one', caption: 'Ten libraries from two years. Forest and garden do not overlap, and the garden varies more from sample to sample.' },
+      { src: 'projects/edna-robustness.png', alt: 'R2 of soil type under each analysis setting, all between 0.43 and 0.55', caption: 'The separation, recalculated under each of these settings: R2 stays between 0.43 and 0.55. A 1000-1500 bp window, not shown, kept too few reads to separate the soils.' },
+      { src: 'projects/edna-identity.png', alt: 'Reads classified and share of Pseudomonadota as the identity threshold rises from 80% to 99%', caption: 'What does change is the profile. At 95% identity only 34% of the reads get a name and Pseudomonadota looks like 68% of the community; at 80% they are 87% and 46%.' },
+      { src: 'projects/edna-genera.png', alt: 'Relative abundance of the eight most abundant genera in forest and garden libraries', caption: 'On average Bradyrhizobium leads in the forest and Massilia in the garden. These are descriptive trends: no genus is significant on its own.' },
     ],
     paper: { label: 'Read the article', href: 'https://amarcos20.github.io/FCUP-BIOINF-EDNA-16S/document/' },
     links: [

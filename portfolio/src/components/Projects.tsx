@@ -93,7 +93,7 @@ export default function Projects() {
                 src={`${import.meta.env.BASE_URL}${p.figures[0].src}`}
                 alt={p.figures[0].alt}
                 decoding="async"
-                className="mb-7 aspect-[4/3] w-full border border-hair bg-white object-contain p-3"
+                className="mb-7 aspect-[4/3] w-full border border-hair bg-panel object-cover"
               />
             )}
             <div className="mb-6 flex items-center justify-between gap-4">
