@@ -1,45 +1,23 @@
 import { useState } from 'react'
-import { categories, projects, type Project } from '../data/projects'
+import { githubUrl, moreProjects, projects, type Project } from '../data/projects'
 import Drawer from './Drawer'
 import ProjectVideo from './ProjectVideo'
 
-// asymmetric rhythm: wide / narrow, then narrow / wide
-const spans = ['md:col-span-7', 'md:col-span-5', 'md:col-span-5', 'md:col-span-7']
+const row = 'group flex w-full flex-col gap-2 bg-obsidian p-7 text-left transition-colors hover:bg-panel md:flex-row md:items-center md:justify-between md:gap-8 md:px-9'
+const cue = 'mono shrink-0 text-xs text-slate transition-all group-hover:translate-x-1 group-hover:text-accent'
 
 export default function Projects() {
-  const [filter, setFilter] = useState<(typeof categories)[number]>('All')
   const [open, setOpen] = useState<Project | null>(null)
-  const featured = projects.find((p) => p.featured)
-  const list = projects.filter((p) => !p.featured && (filter === 'All' || p.category === filter))
-  const showFeatured = featured && (filter === 'All' || featured.category === filter)
+  const [featured, ...list] = projects
 
   return (
     <section id="projects" className="mx-auto max-w-[1500px] px-6 py-28 md:px-12">
-      <div className="mb-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="label mb-3">01 / Selected projects</p>
-          <h2 className="text-4xl font-semibold tracking-tight md:text-6xl">Things I have built</h2>
-        </div>
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects">
-          {categories.map((c) => (
-            <button
-              key={c}
-              role="tab"
-              aria-selected={filter === c}
-              onClick={() => setFilter(c)}
-              className={`mono rounded-full border px-4 py-1.5 text-xs transition-colors ${
-                filter === c
-                  ? 'border-accent bg-accent text-obsidian'
-                  : 'border-hair text-slate hover:border-slate hover:text-paper'
-              }`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
+      <div className="mb-12">
+        <p className="label mb-3">01 / Selected projects</p>
+        <h2 className="text-4xl font-semibold tracking-tight md:text-6xl">Things I have built</h2>
       </div>
 
-      {showFeatured && featured && (
+      {featured && (
         <button
           onClick={() => setOpen(featured)}
           className="group mb-px grid w-full grid-cols-1 gap-8 border border-hair bg-obsidian p-7 text-left transition-colors hover:bg-panel md:grid-cols-12 md:p-10"
@@ -85,7 +63,7 @@ export default function Projects() {
           <button
             key={p.id}
             onClick={() => setOpen(p)}
-            className={`group relative flex flex-col justify-between bg-obsidian p-7 text-left transition-colors hover:bg-panel md:p-9 ${spans[i % 4]}`}
+            className="group relative flex flex-col justify-between bg-obsidian p-7 text-left transition-colors hover:bg-panel md:col-span-6 md:p-9"
           >
             {!p.video && p.figures?.[0] ? (
               <img
@@ -100,7 +78,7 @@ export default function Projects() {
             <div>
               <div className="mb-6 flex items-center justify-between">
                 <span className="label text-accent">{p.category}{p.status ? ` · ${p.status}` : ''}</span>
-                <span className="mono text-xs text-slate">{String(i + 1).padStart(2, '0')}</span>
+                <span className="mono text-xs text-slate">{String(i + 2).padStart(2, '0')}</span>
               </div>
               <h3 className="mb-4 text-2xl font-semibold leading-tight tracking-tight md:text-3xl">{p.title}</h3>
               <p className="max-w-prose text-sm leading-relaxed text-slate">{p.summary}</p>
@@ -115,6 +93,31 @@ export default function Projects() {
             </div>
           </button>
         ))}
+      </div>
+
+      <div className="mt-16">
+        <p className="label mb-6">More work</p>
+        <div className="flex flex-col gap-px border border-hair bg-hair">
+          {moreProjects.map((p) => {
+            const repo = p.links.find((l) => l.label === 'GitHub repository')
+            const title = <span className="text-lg font-semibold tracking-tight md:text-xl">{p.title}</span>
+            return repo ? (
+              <a key={p.id} href={repo.href} target="_blank" rel="noreferrer" className={row}>
+                {title}
+                <span className={cue}>GitHub ↗</span>
+              </a>
+            ) : (
+              <button key={p.id} onClick={() => setOpen(p)} className={row}>
+                {title}
+                <span className={cue}>Details →</span>
+              </button>
+            )
+          })}
+          <a href={`${githubUrl}?tab=repositories`} target="_blank" rel="noreferrer" className={row}>
+            <span className="text-sm leading-relaxed text-slate md:text-base">The rest of my work, documented repository by repository</span>
+            <span className={cue}>github.com/amarcos20 ↗</span>
+          </a>
+        </div>
       </div>
 
       <Drawer project={open} onClose={() => setOpen(null)} />

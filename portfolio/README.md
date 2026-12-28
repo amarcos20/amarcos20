@@ -16,4 +16,6 @@ The CV on the site is the research version (`rAfonso_Marcos.pdf`): it states fin
 
 ## Projects
 
+The site shows three projects in full (`projects`), a few as a single line (`moreProjects`), and sends visitors to GitHub for the rest. Entries not shown are kept in `src/data/archive.ts`.
+
 Each project in `src/data/projects.ts` can carry `why` (design decisions), `learned` and `next`, shown in the drawer. Projects without a clip (`video` omitted) get a typographic panel. Each repository has an `ARCHITECTURE.pdf`, linked from its project.
