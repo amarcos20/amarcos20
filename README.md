@@ -31,11 +31,9 @@ Portfolio: [amarcos20.github.io/amarcos20](https://amarcos20.github.io/amarcos20
 - Soil microbiomes from Nanopore 16S reads, with every parameter's sensitivity measured.
 
 Finished studies: a CPU-only exploratory atlas of a 2026 Cancer Cell Visium dataset
-([spatial-transcriptomics](https://github.com/amarcos20/spatial-transcriptomics)),
-protein and DNA language models on antibiotic-resistance variants
-([amr-esm-probe](https://github.com/amarcos20/amr-esm-probe)) and an evidence-based
-study of phage protein annotation
-([viralannotbench](https://github.com/amarcos20/viralannotbench)).
+([spatial-transcriptomics](https://github.com/amarcos20/spatial-transcriptomics))
+and protein and DNA language models on antibiotic-resistance variants
+([amr-esm-probe](https://github.com/amarcos20/amr-esm-probe)).
 
 ## Away from the screen
 
