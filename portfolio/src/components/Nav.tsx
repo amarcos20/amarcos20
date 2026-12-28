@@ -1,3 +1,5 @@
+import { githubUrl } from '../data/projects'
+
 const links = [
   ['Projects', '#projects'],
   ['News', '#news'],
@@ -41,10 +43,14 @@ export default function Nav() {
               </li>
             ))}
           </ul>
-          <span className="mono hidden items-center gap-2 border border-hair px-3 py-1 text-[0.68rem] text-slate lg:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_#b87cf2]" />
-            Porto, PT · Bioinformatics &amp; AI
-          </span>
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mono hidden shrink-0 rounded-full border border-accent px-4 py-1.5 text-xs text-accent transition-colors hover:bg-accent hover:text-obsidian sm:block"
+          >
+            GitHub ↗
+          </a>
         </div>
       </nav>
     </header>

@@ -1,10 +1,30 @@
 import { useState } from 'react'
 import { githubUrl, moreProjects, projects, type Project } from '../data/projects'
 import Drawer from './Drawer'
-import ProjectVideo from './ProjectVideo'
 
 const row = 'group flex w-full flex-col gap-2 bg-obsidian p-7 text-left transition-colors hover:bg-panel md:flex-row md:items-center md:justify-between md:gap-8 md:px-9'
 const cue = 'mono shrink-0 text-xs text-slate transition-all group-hover:translate-x-1 group-hover:text-accent'
+
+const repoOf = (p: Project) => p.links.find((l) => l.label === 'GitHub repository')
+
+/** Write-up and repository links on a card. They sit above the button that covers the card. */
+function CardLinks({ project: p }: { project: Project }) {
+  const repo = repoOf(p)
+  return (
+    <div className="relative z-10 flex flex-wrap gap-3">
+      {p.paper && (
+        <a href={p.paper.href} target="_blank" rel="noreferrer" className="mono rounded-full border border-accent px-4 py-2 text-xs text-accent transition-colors hover:bg-accent hover:text-obsidian">
+          {p.paper.label} ↗
+        </a>
+      )}
+      {repo && (
+        <a href={repo.href} target="_blank" rel="noreferrer" className="mono rounded-full border border-hair px-4 py-2 text-xs text-paper transition-colors hover:border-accent hover:text-accent">
+          GitHub ↗
+        </a>
+      )}
+    </div>
+  )
+}
 
 export default function Projects() {
   const [open, setOpen] = useState<Project | null>(null)
@@ -12,15 +32,19 @@ export default function Projects() {
 
   return (
     <section id="projects" className="mx-auto max-w-[1500px] px-6 py-28 md:px-12">
-      <div className="mb-12">
-        <p className="label mb-3">01 / Selected projects</p>
-        <h2 className="text-4xl font-semibold tracking-tight md:text-6xl">Things I have built</h2>
+      <div className="mb-12 flex flex-col items-start gap-8 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="label mb-3">01 / Selected projects</p>
+          <h2 className="text-4xl font-semibold tracking-tight md:text-6xl">Things I have built</h2>
+        </div>
+        <a href={githubUrl} target="_blank" rel="noreferrer" className="mono shrink-0 rounded-full border border-accent bg-accent px-6 py-3 text-sm text-obsidian transition-opacity hover:opacity-85">
+          All projects on GitHub ↗
+        </a>
       </div>
 
       {featured && (
-        <button
-          onClick={() => setOpen(featured)}
-          className="group mb-px grid w-full grid-cols-1 gap-8 border border-hair bg-obsidian p-7 text-left transition-colors hover:bg-panel md:grid-cols-12 md:p-10"
+        <article
+          className="group relative mb-px grid w-full grid-cols-1 gap-8 border border-hair bg-obsidian p-7 text-left transition-colors hover:bg-panel md:grid-cols-12 md:p-10"
         >
           <div className="flex flex-col justify-between md:col-span-5">
             <div>
@@ -28,7 +52,9 @@ export default function Projects() {
                 <span className="label text-accent">Featured</span>
                 {featured.status && <span className="mono rounded-full border border-accent px-3 py-1 text-[0.65rem] text-accent">{featured.status}</span>}
               </div>
-              <h3 className="mb-4 text-3xl font-semibold leading-tight tracking-tight md:text-5xl">{featured.title}</h3>
+              <h3 className="mb-4 text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
+                <button onClick={() => setOpen(featured)} className="text-left after:absolute after:inset-0">{featured.title}</button>
+              </h3>
               <p className="max-w-prose text-sm leading-relaxed text-slate md:text-base">{featured.summary}</p>
             </div>
             <div className="mt-8">
@@ -42,7 +68,8 @@ export default function Projects() {
                   ))}
                 </dl>
               )}
-              <span className="mono text-xs text-slate transition-all group-hover:translate-x-1 group-hover:text-accent">Details, methods and caveats →</span>
+              <CardLinks project={featured} />
+              <span className="mono mt-5 block text-xs text-slate transition-colors group-hover:text-accent">Details, methods and caveats →</span>
             </div>
           </div>
           {featured.figure && (
@@ -55,43 +82,33 @@ export default function Projects() {
               />
             </div>
           )}
-        </button>
+        </article>
       )}
 
       <div className="grid grid-cols-1 gap-px bg-hair md:grid-cols-12">
         {list.map((p, i) => (
-          <button
-            key={p.id}
-            onClick={() => setOpen(p)}
-            className="group relative flex flex-col justify-between bg-obsidian p-7 text-left transition-colors hover:bg-panel md:col-span-6 md:p-9"
-          >
-            {!p.video && p.figures?.[0] ? (
+          <article key={p.id} className="group relative flex flex-col bg-obsidian p-7 transition-colors hover:bg-panel md:col-span-6 md:p-9">
+            {p.figures?.[0] && (
               <img
                 src={`${import.meta.env.BASE_URL}${p.figures[0].src}`}
                 alt={p.figures[0].alt}
                 decoding="async"
-                className="mb-7 aspect-video w-full border border-hair bg-white object-contain"
+                className="mb-7 aspect-[4/3] w-full border border-hair bg-white object-contain p-3"
               />
-            ) : (
-              <ProjectVideo name={p.video} title={p.title} className="mb-7 aspect-video w-full border border-hair bg-panel object-cover" />
             )}
-            <div>
-              <div className="mb-6 flex items-center justify-between">
-                <span className="label text-accent">{p.category}{p.status ? ` · ${p.status}` : ''}</span>
-                <span className="mono text-xs text-slate">{String(i + 2).padStart(2, '0')}</span>
-              </div>
-              <h3 className="mb-4 text-2xl font-semibold leading-tight tracking-tight md:text-3xl">{p.title}</h3>
-              <p className="max-w-prose text-sm leading-relaxed text-slate">{p.summary}</p>
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <span className="label text-accent">{p.category}{p.status ? ` · ${p.status}` : ''}</span>
+              <span className="mono text-xs text-slate">{String(i + 2).padStart(2, '0')}</span>
             </div>
-            <div className="mt-8 flex items-end justify-between gap-4">
-              <div className="flex flex-wrap gap-2">
-                {p.stack.map((s) => <span key={s} className="tag">{s}</span>)}
-              </div>
-              <span className="mono text-xs text-slate transition-all group-hover:translate-x-1 group-hover:text-accent">
-                Details →
-              </span>
+            <h3 className="mb-4 text-2xl font-semibold leading-tight tracking-tight md:text-3xl">
+              <button onClick={() => setOpen(p)} className="text-left after:absolute after:inset-0">{p.title}</button>
+            </h3>
+            <p className="mb-8 max-w-prose text-sm leading-relaxed text-slate">{p.summary}</p>
+            <div className="mt-auto">
+              <CardLinks project={p} />
+              <span className="mono mt-5 block text-xs text-slate transition-colors group-hover:text-accent">Details →</span>
             </div>
-          </button>
+          </article>
         ))}
       </div>
 
@@ -99,7 +116,7 @@ export default function Projects() {
         <p className="label mb-6">More work</p>
         <div className="flex flex-col gap-px border border-hair bg-hair">
           {moreProjects.map((p) => {
-            const repo = p.links.find((l) => l.label === 'GitHub repository')
+            const repo = repoOf(p)
             const title = <span className="text-lg font-semibold tracking-tight md:text-xl">{p.title}</span>
             return repo ? (
               <a key={p.id} href={repo.href} target="_blank" rel="noreferrer" className={row}>
@@ -114,8 +131,8 @@ export default function Projects() {
             )
           })}
           <a href={`${githubUrl}?tab=repositories`} target="_blank" rel="noreferrer" className={row}>
-            <span className="text-sm leading-relaxed text-slate md:text-base">The rest of my work, documented repository by repository</span>
-            <span className={cue}>github.com/amarcos20 ↗</span>
+            <span className="text-lg font-semibold tracking-tight text-accent md:text-xl">See all my work on GitHub</span>
+            <span className={cue.replace('text-slate', 'text-accent')}>github.com/amarcos20 ↗</span>
           </a>
         </div>
       </div>

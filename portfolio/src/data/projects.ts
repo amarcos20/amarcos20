@@ -21,6 +21,8 @@ export interface Project {
   figures?: { src: string; alt: string; caption: string }[]
   /** Still being developed: its 'next' list is shown as Next. Closed projects show it as 'Left out of scope'. */
   ongoing?: boolean
+  /** The write-up to read (manuscript, article or slides), linked from the card. */
+  paper?: { label: string; href: string }
   links: { label: string; href: string }[]
 }
 
@@ -65,8 +67,12 @@ export const projects: Project[] = [
       'The prospective set has few non-pncA variants, so the within-position effect is only shown in pncA.',
       'A manuscript draft and its list of open decisions are in the repository.',
     ],
+    figures: [
+      { src: 'projects/amr-same-position.png', alt: 'Damage scores of resistant and susceptible variants at the same 13 positions, for ESM-2 650M, Evo 2 7B and Evo 2 40B', caption: 'Resistant against susceptible variants at the same position. The resistant ones score as more damaging in 11 of 13 positions for ESM-2 650M and 12 of 13 for Evo 2 7B, but only 9 of 13 for Evo 2 40B.' },
+      { src: 'projects/amr-prospective.png', alt: 'AUROC, sensitivity and specificity on variants graded after the 2021 catalogue', caption: 'Variants graded only after the 2021 catalogue. In pncA, ESM-2 150M ranks them with AUROC 0.73, but at a threshold fixed on the older variants it finds 42% of the resistant ones.' },
+    ],
+    paper: { label: 'Read the manuscript (draft)', href: 'https://amarcos20.github.io/amr-esm-probe/' },
     links: [
-      { label: 'Read the manuscript (draft)', href: 'https://amarcos20.github.io/amr-esm-probe/' },
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/amr-esm-probe' },
       { label: 'Architecture note (PDF)', href: 'https://github.com/amarcos20/amr-esm-probe/blob/main/ARCHITECTURE.pdf' },
     ],
@@ -79,47 +85,47 @@ export const projects: Project[] = [
     status: 'In progress',
     ongoing: true,
     summary:
-      'Full-length 16S analysis of soil samples from 2025 and 2026, from field sampling and library preparation to community ecology, with the sensitivity of every parameter measured instead of assumed.',
+      'Do forest and garden soils of the Porto Botanical Garden hold different bacteria? Full-length 16S reads from 2025 and 2026, followed from field sampling to statistics. The soils separate in nearly every configuration tested, but the taxonomic profile depends on the identity threshold.',
     details: [
-      'Upstream is the EPI2ME wf-16s v1.6.1 run with Nextflow and Apptainer; a clean run reproduces the course table of counts exactly in all 21 columns.',
-      'Downstream is a Python replica of the course R script plus extensions: Hill-number diversity, Bray-Curtis PCoA and NMDS, PERMANOVA, ANOSIM, PERMDISP, Mantel, SIMPER and differential taxa with Benjamini-Hochberg.',
-      'Saving the minimap2 alignments lets identity, coverage and length-window sweeps run in seconds. That showed the workflow\'s identity threshold ignores indels and that a 1000-1500 bp window keeps only 4-11% of the 2025 reads.',
-      'With three replicates per group, PERMANOVA cannot reach p < 0.1 in 2025; in 2026 the 10 ng and 20 ng libraries come from the same sample, and one library per sample (n = 9) gives R2 = 0.26, p = 0.033.',
+      'Upstream is the EPI2ME wf-16s v1.6.1 workflow, run with Nextflow. Downstream is Python: diversity, Bray-Curtis NMDS, PERMANOVA, PERMDISP, Mantel and SIMPER.',
+      'With both years combined and one library per sample, forest and garden separate (PERMANOVA R2 = 0.42, exact p = 0.029, four samples per soil). In 2025 alone R2 is 0.48, but three samples per soil cannot give p < 0.1.',
+      'The garden is more heterogeneous than the forest (PERMDISP p = 0.029), so part of the effect may come from dispersion.',
+      'The forest-garden split was the best of the 10 possible partitions in all 42 parameter configurations tested on the 2025 libraries (R2 from 0.43 to 0.55).',
+      'Lowering the identity threshold from 95% to 80% raises classified reads from 34% to 87% and takes Pseudomonadota from 68% to 46%.',
+      'Article written with Pedro Afonso.',
     ],
     highlights: [
-      { k: 'Workflow', v: 'wf-16s v1.6.1' },
-      { k: 'Reads', v: 'Nanopore full 16S' },
-      { k: 'Permutations', v: '9,999' },
+      { k: 'Forest vs garden', v: 'R2 0.42' },
+      { k: 'Exact p', v: '0.029' },
+      { k: 'Configurations', v: '42 tested' },
     ],
     why: [
-      'Reproduce the upstream result first, then extend it.',
-      'Treat length window, identity and coverage as parameters to measure; alignments are computed once and reused.',
-      'The statistical unit is the sample; replicate libraries are not independent.',
+      'Treat length window, identity and coverage as parameters to measure instead of defaults to trust.',
+      'The statistical unit is the sample; the 10 ng and 20 ng libraries of one soil are not independent.',
+      'A public dataset (Veselovsky et al., 2025), analysed with the same parameters, shows what an R2 between clearly distinct soils looks like.',
     ],
     learned: [
-      'Experimental design limits the analysis more than the method does: three replicates and low-depth libraries cap what any test can say.',
-      'Six of the ten 2026 libraries have under 100 reads, unrelated to DNA concentration or purity.',
+      'Experimental design limits the analysis more than the method does: with three samples per group, not even clearly distinct soils reach p < 0.05.',
+      'Check the labels: two 2026 barcodes were swapped in the metadata. An odd position among the samples raised the suspicion, and the course teacher confirmed it.',
     ],
     next: [
-      'Verify the hand-written permutation tests against vegan in R on the same data.',
-      'Sequence a mock community to measure classifier bias; correct abundances for 16S copy number.',
+      'More independent samples per soil, to confirm the difference.',
     ],
     figures: [
-      { src: 'projects/edna-nmds.png', alt: 'NMDS ordination of the soil libraries, forest and garden', caption: 'A map of similarity: libraries that are close have similar communities. Forest libraries sit together; garden libraries are more spread out. The 2026 libraries (triangles) are shallower, so their position is less certain.' },
-      { src: 'projects/edna-cluster.png', alt: 'Hierarchical clustering and Bray-Curtis heatmap of the libraries', caption: 'The same similarity as a heatmap with a clustering tree: the forest libraries from 2025 form their own block, and the garden libraries group together.' },
-      { src: 'projects/edna-genera.png', alt: 'Bubble chart of the ten most abundant bacterial genera per library', caption: 'Who lives here: the ten most abundant genera in each library. Bradyrhizobium is among the top genera in most libraries, while Massilia and Tumebacillus stand out in some garden libraries.' },
-      { src: 'projects/edna-depth.png', alt: 'Reads per library in the 2025 and 2026 soil 16S runs', caption: 'Depth decides what can be tested: the 2025 libraries have thousands of reads, while six of the ten 2026 libraries have under 100, whatever their DNA concentration.' },
-      { src: 'projects/edna-phyla.png', alt: 'Phylum composition of the libraries that pass the depth filter', caption: 'Phylum composition of the libraries that pass the depth filter; Pseudomonadota dominates, and Bacillota varies most between libraries.' },
+      { src: 'projects/edna-nmds.png', alt: 'NMDS ordination of the ten soil libraries, forest and garden, 2025 and 2026', caption: 'A map of similarity: libraries that are close have similar communities. Forest (green) stays together; garden (orange) is separate and more spread out. Circles are 2025, triangles 2026.' },
+      { src: 'projects/edna-parameters.png', alt: 'Effect of identity threshold, trimming, database and classifier on the 2025 soil libraries', caption: 'What each parameter changes. Top: a stricter identity threshold classifies fewer reads and favours Pseudomonadota. Bottom: the separation between soils (R2) barely moves.' },
+      { src: 'projects/edna-genera.png', alt: 'Heatmap of the 12 most abundant genera in each soil library', caption: 'The 12 most abundant genera, in % of each library. On average Bradyrhizobium leads in the forest and Massilia in the garden. The asterisk marks 2026.' },
+      { src: 'projects/edna-phyla.png', alt: 'Phylum composition of the ten soil libraries', caption: 'Composition by phylum: Pseudomonadota dominates every library (47-75%).' },
     ],
+    paper: { label: 'Read the article', href: 'https://amarcos20.github.io/FCUP-BIOINF-EDNA-16S/document/' },
     links: [
-      { label: 'Read the article (in Portuguese)', href: 'https://amarcos20.github.io/FCUP-BIOINF-EDNA-16S/' },
+      { label: 'Portuguese version and PDFs', href: 'https://amarcos20.github.io/FCUP-BIOINF-EDNA-16S/' },
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-BIOINF-EDNA-16S' },
       { label: 'Architecture note (PDF)', href: 'https://github.com/amarcos20/FCUP-BIOINF-EDNA-16S/blob/master/ARCHITECTURE.pdf' },
     ],
   },
   {
     id: 'heart-murmur',
-    video: 'murmur',
     title: 'Heart Murmur Detection with Deep Learning',
     category: 'AI & Deep Learning',
     stack: ['PyTorch', '2D CNN', 'Bi-GRU'],
@@ -152,7 +158,10 @@ export const projects: Project[] = [
     ],
     figures: [
       { src: 'projects/murmur-wa.png', alt: 'Weighted accuracy of the starting MLP, the Challenge winner and the CNN and GRU models', caption: 'Cross-validated weighted accuracy on the same folds. Augmentation is worth about 0.04-0.05 and the MLP to CNN/GRU jump about 0.12; tuning the network added nothing beyond noise. Error bars are the standard deviation across folds.' },
+      { src: 'projects/murmur-confusion.png', alt: 'Cross-validated confusion matrices of the GRU ensemble and of a combined model', caption: 'Where it is right and wrong, per patient, in cross-validation. The chosen GRU ensemble (left) finds 83% of the murmurs; Unknown is the hard class, with 19% recognised.' },
+      { src: 'projects/murmur-augmentation.png', alt: 'Weighted accuracy per seed and loss curves with and without data augmentation', caption: 'Training with and without data augmentation: without it, the validation loss climbs while the training loss keeps falling, which is overfitting.' },
     ],
+    paper: { label: 'See the slides (in Portuguese)', href: 'https://github.com/amarcos20/FCUP-DL-ML2/blob/master/Dete%C3%A7%C3%A3o%20de%20sopros%20card%C3%ADacos%20%E2%80%94%20PL3%20G08.pdf' },
     links: [
       { label: 'GitHub repository', href: 'https://github.com/amarcos20/FCUP-DL-ML2' },
       { label: 'Architecture note (PDF)', href: 'https://github.com/amarcos20/FCUP-DL-ML2/blob/master/ARCHITECTURE.pdf' },
@@ -164,7 +173,6 @@ export const projects: Project[] = [
 export const moreProjects: Project[] = [
   {
     id: 'hybrid-assembly',
-    video: 'genome',
     title: 'Hybrid Assembly & Annotation of Bacterial Genomes',
     category: 'Genomics & Pipelines',
     stack: ['Oxford Nanopore', 'Illumina', 'Prokka'],
@@ -183,7 +191,6 @@ export const moreProjects: Project[] = [
   },
   {
     id: 'nf-diagnose-mcp',
-    video: 'nfdiagnose',
     title: 'nf-diagnose-mcp',
     category: 'Genomics & Pipelines',
     stack: ['MCP', 'Nextflow', 'nf-core'],

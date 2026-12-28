@@ -51,6 +51,11 @@ export default function Drawer({ project, onClose }: { project: Project | null; 
             <h3 className="mb-6 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">{p.title}</h3>
             {p.status && <p className="mono mb-4 text-xs text-accent">{p.status}</p>}
             <p className="mb-8 leading-relaxed text-paper/90">{p.summary}</p>
+            {p.paper && (
+              <a href={p.paper.href} target="_blank" rel="noreferrer" className="mono mb-8 self-start rounded-full border border-accent bg-accent px-6 py-2.5 text-xs text-obsidian transition-opacity hover:opacity-85">
+                {p.paper.label} ↗
+              </a>
+            )}
 
             {p.highlights && (
               <dl className="mb-8 grid grid-cols-3 gap-px bg-hair">
@@ -97,7 +102,7 @@ export default function Drawer({ project, onClose }: { project: Project | null; 
               {p.links.length === 0 && (
                 <p className="mono text-xs text-slate">No public repository for this project.</p>
               )}
-              {p.links.map((l) => (
+              {[...(p.paper ? [p.paper] : []), ...p.links].map((l) => (
                 <a
                   key={l.href}
                   href={l.href}
