@@ -17,7 +17,7 @@ Portfolio: [amarcos20.github.io/amarcos20](https://amarcos20.github.io/amarcos20
 |---|---|---|
 | **Languages** | Python, R, Bash, SQL, Java | Analysis, scripting, pipelines, databases |
 | **Machine learning** | PyTorch, scikit-learn, pandas, NumPy | CNNs and RNNs on biomedical signals, models written from scratch, careful evaluation |
-| **AI for biology** | AlphaFold 2 / 3, ColabFold, AlphaFold DB, AlphaGenome, MCP | Structure prediction and comparison, variant effect prediction, AI assistants connected to real tools |
+| **AI for biology** | Advanced Machine Learning, AlphaFold 2 / 3, ColabFold, AlphaFold DB, AlphaGenome, MCP | Structure prediction and comparison, variant effect prediction, AI assistants connected to real tools |
 | **Sequencing and genomics** | fastp, FastQC, NanoPlot, SPAdes, Unicycler, Flye, Medaka, QUAST, BUSCO, Prokka, Biopython | Short-read, long-read and hybrid assembly, polishing, quality control, annotation |
 | **Workflows** | Nextflow / nf-core, Make, Galaxy, MultiQC | Reproducible pipelines and aggregated QC reports |
 | **Environments and compute** | Apptainer, Docker, Conda, SLURM, Linux, Git | Containers with pinned versions, HPC jobs, one command from raw data to results |
